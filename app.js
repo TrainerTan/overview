@@ -98,7 +98,8 @@
     const emailEl = document.getElementById("contact-email");
     if (emailEl) emailEl.href = "mailto:" + String(profile.email).replace(/"/g, "");
   }
-  if (profile.name) document.title = profile.name + " · 站点总览";
+  if (profile.siteTitle) document.title = profile.siteTitle;
+  else if (profile.name) document.title = profile.name + " · 站点总览";
 
   /* ---------------- Directory ---------------- */
   const grid = document.getElementById("site-grid");

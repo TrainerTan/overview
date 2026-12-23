@@ -57,6 +57,7 @@ overview/
 ├── styles.css          # 设计变量与所有样式
 ├── app.js              # 主题切换、目录渲染、搜索与筛选
 ├── sites.js            # 站点与分类配置（日常编辑这里）
+├── llms.txt            # 面向 LLM 的站点说明与入口索引
 ├── assets/favicon.svg  # 站点图标
 └── README.md
 ```
