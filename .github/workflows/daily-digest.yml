@@ -9,12 +9,14 @@ on:
     branches: ["main"]
     paths:
       - "scripts/collect-trends.mjs"
+      - "scripts/curate-with-copilot.mjs"
       - ".github/actions/collect-trends/action.yml"
       - ".github/workflows/daily-digest.yml"
 
 permissions:
   contents: write
   actions: write
+  copilot-requests: write
 
 concurrency:
   group: daily-digest
@@ -34,9 +36,29 @@ jobs:
         uses: ./.github/actions/collect-trends
         with:
           out-dir: digests
+          raw-out: ${{ runner.temp }}/trends-raw.json
           ph-limit: "10"
           gh-limit: "10"
           hn-limit: "8"
+
+      # Best effort: if Copilot CLI cannot be installed or used, the next step
+      # warns and keeps the deterministic digest generated above.
+      - name: Install Copilot CLI
+        continue-on-error: true
+        env:
+          COPILOT_AUTO_UPDATE: "false"
+        run: npm install -g @github/copilot
+
+      - name: Curate digest with Copilot
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          COPILOT_AUTO_UPDATE: "false"
+        run: |
+          DATE=$(date -u +%F)
+          node scripts/curate-with-copilot.mjs \
+            --raw "$RUNNER_TEMP/trends-raw.json" \
+            --digest "digests/${DATE}.md"
 
       - name: Commit and push digest
         shell: bash

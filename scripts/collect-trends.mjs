@@ -6,6 +6,10 @@
  * Usage:
  *   node scripts/collect-trends.mjs [--out-dir digests] [--date YYYY-MM-DD]
  *                                   [--ph-limit 10] [--gh-limit 10] [--hn-limit 8]
+ *                                   [--raw-out <path>]
+ *
+ * --raw-out writes the collected raw items as JSON, which can be passed to
+ * scripts/curate-with-copilot.mjs for AI curation.
  *
  * No third-party dependencies. Each source degrades gracefully: if one source
  * fails, the digest is still generated with a warning for that section.
@@ -30,6 +34,7 @@ function clampInt(value, min, max, fallback) {
 
 const outDir = path.resolve(root, arg("--out-dir", "digests"));
 const dateArg = arg("--date", "");
+const rawOut = arg("--raw-out", "");
 const today = /^\d{4}-\d{2}-\d{2}$/.test(dateArg) ? dateArg : new Date().toISOString().slice(0, 10);
 const limits = {
   ph: clampInt(arg("--ph-limit", "10"), 1, 20, 10),
@@ -430,6 +435,14 @@ async function main() {
 
   console.log(`written: ${path.relative(root, outFile)}`);
   console.log(`written: ${path.relative(root, path.join(outDir, "README.md"))}`);
+
+  if (rawOut) {
+    const rawPath = path.resolve(root, rawOut);
+    fs.mkdirSync(path.dirname(rawPath), { recursive: true });
+    const raw = { date: today, generatedAt, limits, status, data };
+    fs.writeFileSync(rawPath, `${JSON.stringify(raw, null, 2)}\n`, "utf8");
+    console.log(`written: ${rawPath}`);
+  }
 
   if (!status.ph && !status.gh && !status.hn) {
     console.error("All sources failed; digest contains warnings only.");

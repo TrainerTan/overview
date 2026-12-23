@@ -6,6 +6,10 @@ inputs:
     description: Output directory for digests, relative to the repository root.
     required: false
     default: digests
+  raw-out:
+    description: Optional path where the collected raw items are written as JSON (for Copilot curation).
+    required: false
+    default: ""
   ph-limit:
     description: Maximum number of Product Hunt items.
     required: false
@@ -36,6 +40,7 @@ runs:
       run: |
         node "$GITHUB_WORKSPACE/scripts/collect-trends.mjs" \
           --out-dir "${{ inputs.out-dir }}" \
+          --raw-out "${{ inputs.raw-out }}" \
           --ph-limit "${{ inputs.ph-limit }}" \
           --gh-limit "${{ inputs.gh-limit }}" \
           --hn-limit "${{ inputs.hn-limit }}"

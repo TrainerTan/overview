@@ -48,14 +48,15 @@ python -m http.server 8000
 | 文件 | 作用 |
 | --- | --- |
 | `.github/actions/validate-site/action.yml` | **自定义 composite Action**：校验 `sites.js` 结构、HTML 锚点、本地资源、CSS 与 `llms.txt`，输出 JSON 报告 |
-| `.github/actions/collect-trends/action.yml` | **自定义 composite Action**：抓取 Product Hunt、GitHub Trending 与 Hacker News，生成每日 Markdown 日报 |
+| `.github/actions/collect-trends/action.yml` | **自定义 composite Action**：抓取 Product Hunt、GitHub Trending 与 Hacker News，生成每日 Markdown 日报并导出原始 JSON |
 | `.github/workflows/ci.yml` | push / PR 时运行校验，并把 `site-report.json` 作为 artifact 上传 |
 | `.github/workflows/link-check.yml` | 每周一 09:00（北京时间）及 `sites.js` 变更时巡检外部链接，结果写入 Step Summary |
-| `.github/workflows/daily-digest.yml` | 每天 08:00（北京时间）及采集脚本变更时自动生成 `digests/YYYY-MM-DD.md` 并提交回仓库 |
+| `.github/workflows/daily-digest.yml` | 每天 08:00（北京时间）及采集脚本变更时生成 `digests/YYYY-MM-DD.md`，调用 Copilot 梳理后提交回仓库并触发 Pages 部署 |
 | `.github/workflows/deploy-pages.yml` | 校验通过后构建并部署到 GitHub Pages（需将 Pages Source 设为 **GitHub Actions**） |
 | `scripts/check-site.mjs` | 校验脚本，可在本地直接运行 |
 | `scripts/check-links.mjs` | 外链巡检脚本，可在本地直接运行 |
 | `scripts/collect-trends.mjs` | 趋势采集脚本，可手动生成任意日期的日报 |
+| `scripts/curate-with-copilot.mjs` | 调用 GitHub Copilot CLI 为日报生成「Copilot 梳理」章节 |
 
 本地运行：
 
@@ -64,30 +65,34 @@ node scripts/check-site.mjs
 node scripts/check-links.mjs
 node scripts/collect-trends.mjs            # 生成今日日报到 digests/
 node scripts/collect-trends.mjs --date 2026-12-24 --ph-limit 10 --gh-limit 10 --hn-limit 8
+node scripts/collect-trends.mjs --raw-out raw.json   # 同时导出原始 JSON
+node scripts/curate-with-copilot.mjs --raw raw.json  # 本地已登录 copilot CLI 时可生成 AI 梳理
 ```
 
 ## 每日趋势日报
 
 - 索引：`digests/README.md`，每日存档：`digests/YYYY-MM-DD.md`
 - 数据源：Product Hunt Atom Feed、GitHub Trending（daily）、Hacker News 官方 API
-- 内容：今日速览、Product Hunt 热门产品、GitHub Trending 热门仓库（含语言分布）、Hacker News 热门讨论
-- 单个数据源失败时会在日报中标记 ⚠️ 并继续生成，全部失败才让任务失败
+- 内容：Copilot 梳理（今日主线、精选推荐、编辑观察）、今日速览、Product Hunt 热门产品、GitHub Trending 热门仓库（含语言分布）、Hacker News 热门讨论
+- **Copilot 梳理**：workflow 安装 `@github/copilot` 并用内置 `GITHUB_TOKEN`（权限 `copilot-requests: write`）调用 Copilot CLI；模型不授予任何工具权限，只根据采集到的 JSON 生成 Markdown 章节，再插入确定性榜单之前。费用计入仓库所有者的 Copilot 席位
+- 降级策略：Copilot CLI 未授权、调用失败或输出不符合格式时，自动保留模板日报并输出 warning，不会让 workflow 失败；单个数据源失败时在日报中标记 ⚠️，全部失败才让任务失败
+- 每天生成后通过 `gh workflow run deploy-pages.yml` 触发 Pages 部署（`GITHUB_TOKEN` 推送的提交不会自动触发其他 workflow）
 
 > 推送 `.github/workflows/` 下的文件需要 token 具备 **Workflows: Read and write** 权限（classic token 为 `workflow` scope）。
 
 ## 部署到 GitHub Pages
 
-**方式一：分支部署（当前使用）**
+**方式一：GitHub Actions 部署（当前使用）**
+
+1. 确认仓库已包含 `.github/workflows/deploy-pages.yml`
+2. 在 **Settings → Pages → Build and deployment** 中将 **Source** 设为 **GitHub Actions**
+3. 之后每次推送到 `main`（或 `daily-digest` workflow 触发）都会先校验再部署
+
+**方式二：分支部署**
 
 1. 将 `overview/` 内的文件推送到仓库的 `main` 分支
 2. 在仓库 **Settings → Pages → Build and deployment** 中选择 **Deploy from a branch**，指向 `main` / root
 3. 推送后自动构建，访问 `https://<username>.github.io/overview/`
-
-**方式二：GitHub Actions 部署**
-
-1. 确认仓库已包含 `.github/workflows/deploy-pages.yml`
-2. 在 **Settings → Pages → Build and deployment** 中将 **Source** 设为 **GitHub Actions**
-3. 之后每次推送到 `main` 都会先校验再部署
 
 ## 文件结构
 
@@ -105,7 +110,8 @@ overview/
 ├── scripts/
 │   ├── check-site.mjs                     # 站点校验脚本
 │   ├── check-links.mjs                    # 外链巡检脚本
-│   └── collect-trends.mjs                 # 趋势采集脚本
+│   ├── collect-trends.mjs                 # 趋势采集脚本
+│   └── curate-with-copilot.mjs            # Copilot 梳理脚本
 ├── digests/
 │   ├── README.md                          # 日报索引
 │   └── YYYY-MM-DD.md                      # 每日趋势日报
