@@ -48,18 +48,30 @@ python -m http.server 8000
 | 文件 | 作用 |
 | --- | --- |
 | `.github/actions/validate-site/action.yml` | **自定义 composite Action**：校验 `sites.js` 结构、HTML 锚点、本地资源、CSS 与 `llms.txt`，输出 JSON 报告 |
+| `.github/actions/collect-trends/action.yml` | **自定义 composite Action**：抓取 Product Hunt、GitHub Trending 与 Hacker News，生成每日 Markdown 日报 |
 | `.github/workflows/ci.yml` | push / PR 时运行校验，并把 `site-report.json` 作为 artifact 上传 |
 | `.github/workflows/link-check.yml` | 每周一 09:00（北京时间）及 `sites.js` 变更时巡检外部链接，结果写入 Step Summary |
+| `.github/workflows/daily-digest.yml` | 每天 08:00（北京时间）自动采集趋势信息，生成 `digests/YYYY-MM-DD.md` 并提交回仓库 |
 | `.github/workflows/deploy-pages.yml` | 校验通过后构建并部署到 GitHub Pages（需将 Pages Source 设为 **GitHub Actions**） |
 | `scripts/check-site.mjs` | 校验脚本，可在本地直接运行 |
 | `scripts/check-links.mjs` | 外链巡检脚本，可在本地直接运行 |
+| `scripts/collect-trends.mjs` | 趋势采集脚本，可手动生成任意日期的日报 |
 
 本地运行：
 
 ```bash
 node scripts/check-site.mjs
 node scripts/check-links.mjs
+node scripts/collect-trends.mjs            # 生成今日日报到 digests/
+node scripts/collect-trends.mjs --date 2026-12-24 --ph-limit 10 --gh-limit 10 --hn-limit 8
 ```
+
+## 每日趋势日报
+
+- 索引：`digests/README.md`，每日存档：`digests/YYYY-MM-DD.md`
+- 数据源：Product Hunt Atom Feed、GitHub Trending（daily）、Hacker News 官方 API
+- 内容：今日速览、Product Hunt 热门产品、GitHub Trending 热门仓库（含语言分布）、Hacker News 热门讨论
+- 单个数据源失败时会在日报中标记 ⚠️ 并继续生成，全部失败才让任务失败
 
 > 推送 `.github/workflows/` 下的文件需要 token 具备 **Workflows: Read and write** 权限（classic token 为 `workflow` scope）。
 
@@ -82,14 +94,21 @@ node scripts/check-links.mjs
 ```
 overview/
 ├── .github/
-│   ├── actions/validate-site/action.yml   # 自定义校验 Action
+│   ├── actions/
+│   │   ├── validate-site/action.yml       # 自定义校验 Action
+│   │   └── collect-trends/action.yml      # 自定义趋势采集 Action
 │   └── workflows/
 │       ├── ci.yml                         # 持续校验
 │       ├── link-check.yml                 # 外链巡检
+│       ├── daily-digest.yml               # 每日趋势日报
 │       └── deploy-pages.yml               # Pages 部署
 ├── scripts/
 │   ├── check-site.mjs                     # 站点校验脚本
-│   └── check-links.mjs                    # 外链巡检脚本
+│   ├── check-links.mjs                    # 外链巡检脚本
+│   └── collect-trends.mjs                 # 趋势采集脚本
+├── digests/
+│   ├── README.md                          # 日报索引
+│   └── YYYY-MM-DD.md                      # 每日趋势日报
 ├── index.html          # 页面结构
 ├── styles.css          # 设计变量与所有样式
 ├── app.js              # 主题切换、目录渲染、搜索与筛选

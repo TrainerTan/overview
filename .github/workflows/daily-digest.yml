@@ -1,0 +1,47 @@
+name: Daily trends digest
+
+on:
+  schedule:
+    # Every day 00:00 UTC (08:00 Asia/Shanghai)
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-digest
+  cancel-in-progress: false
+
+jobs:
+  digest:
+    name: Collect and commit daily digest
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Collect Product Hunt, GitHub Trending and Hacker News
+        uses: ./.github/actions/collect-trends
+        with:
+          out-dir: digests
+          ph-limit: "10"
+          gh-limit: "10"
+          hn-limit: "8"
+
+      - name: Commit and push digest
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add digests
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          DATE=$(date -u +%F)
+          git commit -m "chore(digest): daily trends ${DATE}"
+          git pull --rebase --autostash origin main
+          git push origin main

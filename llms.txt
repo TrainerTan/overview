@@ -21,12 +21,15 @@
 - [README](https://github.com/TrainerTan/overview/blob/main/README.md)：使用、自定义与部署说明
 - [校验脚本 check-site.mjs](https://github.com/TrainerTan/overview/blob/main/scripts/check-site.mjs)：本地与 CI 共用的站点校验脚本
 - [外链巡检脚本 check-links.mjs](https://github.com/TrainerTan/overview/blob/main/scripts/check-links.mjs)：检查 sites.js 中所有外部链接
+- [趋势采集脚本 collect-trends.mjs](https://github.com/TrainerTan/overview/blob/main/scripts/collect-trends.mjs)：采集 Product Hunt、GitHub Trending 与 Hacker News 并生成日报
+- [每日趋势日报索引](https://github.com/TrainerTan/overview/blob/main/digests/README.md)：每天 08:00（北京时间）自动更新的趋势归档
 
 ## 自动化
 
-- 自定义 composite Action：`.github/actions/validate-site/action.yml`
+- 自定义 composite Action：`.github/actions/validate-site/action.yml`（站点校验）、`.github/actions/collect-trends/action.yml`（趋势采集）
 - `.github/workflows/ci.yml`：push / PR 时校验站点并上传报告 artifact
 - `.github/workflows/link-check.yml`：每周一巡检外部链接，并写入 Step Summary
+- `.github/workflows/daily-digest.yml`：每天 08:00（北京时间）生成 `digests/YYYY-MM-DD.md` 并提交回仓库
 - `.github/workflows/deploy-pages.yml`：校验通过后部署到 GitHub Pages
 
 ## 收录的站点

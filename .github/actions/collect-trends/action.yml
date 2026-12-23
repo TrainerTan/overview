@@ -1,0 +1,41 @@
+name: Collect daily trends
+description: Collect Product Hunt, GitHub Trending and Hacker News, then write a Markdown digest and index.
+
+inputs:
+  out-dir:
+    description: Output directory for digests, relative to the repository root.
+    required: false
+    default: digests
+  ph-limit:
+    description: Maximum number of Product Hunt items.
+    required: false
+    default: "10"
+  gh-limit:
+    description: Maximum number of GitHub Trending repositories.
+    required: false
+    default: "10"
+  hn-limit:
+    description: Maximum number of Hacker News stories.
+    required: false
+    default: "8"
+  node-version:
+    description: Node.js version used to run the collector.
+    required: false
+    default: "22"
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Collect and write digest
+      shell: bash
+      run: |
+        node "$GITHUB_WORKSPACE/scripts/collect-trends.mjs" \
+          --out-dir "${{ inputs.out-dir }}" \
+          --ph-limit "${{ inputs.ph-limit }}" \
+          --gh-limit "${{ inputs.gh-limit }}" \
+          --hn-limit "${{ inputs.hn-limit }}"
