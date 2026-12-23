@@ -14,7 +14,11 @@
 ## 页面结构
 
 - [站点总览首页](https://trainertan.github.io/overview/)：Hero 介绍、搜索框（快捷键 `/`）、分类筛选与站点卡片目录
-- [主页面源码](https://github.com/TrainerTan/overview/blob/main/index.html)：页面结构与文案
+- [热点追踪页](https://trainertan.github.io/overview/trends.html)：汇总 `digests/` 中的每日热点，自动分类（产品 / 开源 / 社区 / 模型 / 论文 / 新闻）与关键词打标，支持搜索及分类 / 标签 / 日期筛选，只呈现最近 30 天
+- [主页面源码](https://github.com/TrainerTan/overview/blob/main/index.html)：首页页面结构与文案
+- [热点追踪页源码](https://github.com/TrainerTan/overview/blob/main/trends.html)：热点追踪页面结构
+- [热点脚本 trends.js](https://github.com/TrainerTan/overview/blob/main/trends.js)：热点筛选、标签点击与按日分组渲染
+- [热点数据 trends-data.js](https://github.com/TrainerTan/overview/blob/main/digests/trends-data.js)：由日报自动生成的热点 JSON 数据
 - [站点配置 sites.js](https://github.com/TrainerTan/overview/blob/main/sites.js)：所有站点、分类与个人信息的唯一数据源
 - [交互脚本 app.js](https://github.com/TrainerTan/overview/blob/main/app.js)：主题切换、目录渲染、搜索与筛选
 - [样式表 styles.css](https://github.com/TrainerTan/overview/blob/main/styles.css)：设计变量与全部样式
@@ -22,6 +26,7 @@
 - [校验脚本 check-site.mjs](https://github.com/TrainerTan/overview/blob/main/scripts/check-site.mjs)：本地与 CI 共用的站点校验脚本
 - [外链巡检脚本 check-links.mjs](https://github.com/TrainerTan/overview/blob/main/scripts/check-links.mjs)：检查 sites.js 中所有外部链接
 - [趋势采集脚本 collect-trends.mjs](https://github.com/TrainerTan/overview/blob/main/scripts/collect-trends.mjs)：采集 Product Hunt、GitHub Trending、Hacker News、Hugging Face 与 TechCrunch AI 并生成日报
+- [热点索引脚本 build-trends-index.mjs](https://github.com/TrainerTan/overview/blob/main/scripts/build-trends-index.mjs)：解析 `digests/*.md`，生成 `digests/trends-data.js` 与索引，并清理超出最近 30 天窗口的旧日报
 - [Copilot 梳理脚本 curate-with-copilot.mjs](https://github.com/TrainerTan/overview/blob/main/scripts/curate-with-copilot.mjs)：调用 Copilot CLI 为日报生成「今日主线 / 精选推荐 / 编辑观察」，失败时自动降级为模板日报
 - [每日趋势日报索引](https://github.com/TrainerTan/overview/blob/main/digests/README.md)：每天 08:00（北京时间）自动更新的趋势归档
 
@@ -37,6 +42,7 @@
 
 - [Agent 工作台](https://trainertan.github.io/overview/)：Jasper's Agent工作台——各类站点、工具与项目的统一入口。
 - [代码仓库](https://github.com/TrainerTan)：开源项目、练习代码与零散的灵感提交记录。
+- [热点追踪](https://trainertan.github.io/overview/trends.html)：来自 digests/ 的 AI 热点信息库，自动分类打标，滚动保留最近 30 天。
 - 写作与笔记（即将上线）：技术总结、读书笔记和一些没来得及分类的想法。
 - 效率小工具（即将上线）：给自己顺手做的命令行与网页小工具合集。
 - 视觉实验场（即将上线）：关于排版、动效与交互的 playground。

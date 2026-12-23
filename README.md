@@ -5,6 +5,7 @@
 ## 特性
 
 - 站点目录：搜索（快捷键 `/`）、分类筛选、卡片网格，支持「即将上线」状态
+- 热点追踪页（`trends.html`）：从 `digests/` 自动汇总热点，按分类与关键词标签打标，支持搜索 / 分类 / 标签 / 日期筛选，滚动保留最近 30 天
 - 数据与页面分离：所有站点集中配置在 `sites.js`，新增站点无需改动 HTML
 - 极简浅色设计（Vercel / Stripe 风格），支持深色模式与系统主题跟随
 - 响应式布局，桌面 / 平板 / 手机均适配，尊重 `prefers-reduced-motion`
@@ -56,6 +57,7 @@ python -m http.server 8000
 | `scripts/check-site.mjs` | 校验脚本，可在本地直接运行 |
 | `scripts/check-links.mjs` | 外链巡检脚本，可在本地直接运行 |
 | `scripts/collect-trends.mjs` | 趋势采集脚本，可手动生成任意日期的日报 |
+| `scripts/build-trends-index.mjs` | 解析 `digests/*.md`，生成 `digests/trends-data.js` 热点数据与索引，并删除超出 30 天窗口的旧日报 |
 | `scripts/curate-with-copilot.mjs` | 调用 GitHub Copilot CLI 为日报生成「Copilot 梳理」章节 |
 
 本地运行：
@@ -66,12 +68,15 @@ node scripts/check-links.mjs
 node scripts/collect-trends.mjs            # 生成今日日报到 digests/
 node scripts/collect-trends.mjs --date 2026-12-24 --ph-limit 10 --gh-limit 10 --hn-limit 8 --hf-limit 8 --paper-limit 6 --news-limit 8
 node scripts/collect-trends.mjs --raw-out raw.json   # 同时导出原始 JSON
+node scripts/build-trends-index.mjs --today 2026-12-23 --days 30   # 单独重建热点数据与索引（含过期清理）
 node scripts/curate-with-copilot.mjs --raw raw.json  # 本地已登录 copilot CLI 时可生成 AI 梳理
 ```
 
 ## 每日趋势日报
 
-- 索引：`digests/README.md`，每日存档：`digests/YYYY-MM-DD.md`
+- 索引：`digests/README.md`，每日存档：`digests/YYYY-MM-DD.md`，热点数据：`digests/trends-data.js`
+- 热点追踪页：`trends.html` 读取 `digests/trends-data.js`，为每条热点打上**分类**（产品 / 开源 / 社区 / 模型 / 论文 / 新闻）与**关键词标签**（Agent / 大模型 / 编程 / 多模态 / 安全 / 推理训练 / 融资 / 工具 / 研究），可按分类、标签、日期与关键词筛选，并从日期标题进入当日日报原文
+- 滚动保留：默认只保留最近 30 天日报；每次采集后 `build-trends-index.mjs` 会删除超出窗口的 `digests/YYYY-MM-DD.md`，热点页也只呈现窗口内的数据。索引与热点数据由采集脚本自动重建
 - 数据源（以 AI 为主）：
   - Product Hunt Atom Feed（新产品）
   - GitHub Trending（daily，热门开源仓库）
@@ -117,13 +122,17 @@ overview/
 │   ├── check-site.mjs                     # 站点校验脚本
 │   ├── check-links.mjs                    # 外链巡检脚本
 │   ├── collect-trends.mjs                 # 趋势采集脚本
+│   ├── build-trends-index.mjs             # 热点打标 / 索引 / 过期清理脚本
 │   └── curate-with-copilot.mjs            # Copilot 梳理脚本
 ├── digests/
 │   ├── README.md                          # 日报索引
-│   └── YYYY-MM-DD.md                      # 每日趋势日报
-├── index.html          # 页面结构
+│   ├── trends-data.js                     # 热点追踪数据（自动生成）
+│   └── YYYY-MM-DD.md                      # 每日趋势日报（仅保留最近 30 天）
+├── index.html          # 首页页面结构
+├── trends.html         # 热点追踪页
 ├── styles.css          # 设计变量与所有样式
-├── app.js              # 主题切换、目录渲染、搜索与筛选
+├── app.js              # 首页主题切换、目录渲染、搜索与筛选
+├── trends.js           # 热点追踪页筛选与渲染
 ├── sites.js            # 站点与分类配置（日常编辑这里）
 ├── llms.txt            # 面向 LLM 的站点说明与入口索引
 ├── assets/favicon.svg  # 站点图标

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * Collect and organize daily trending info from Product Hunt, GitHub Trending
- * and Hacker News, then write a Markdown digest plus an index.
+ * Collect and organize daily trending info from Product Hunt, GitHub Trending,
+ * Hacker News, Hugging Face and TechCrunch AI, then write a Markdown digest,
+ * the digest index and hotspot data (deleting digests outside the rolling window).
  *
  * Usage:
  *   node scripts/collect-trends.mjs [--out-dir digests] [--date YYYY-MM-DD]
@@ -20,6 +21,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildTrendsIndex } from "./build-trends-index.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -539,43 +541,6 @@ function buildDigest({ date, generatedAt, data, status }) {
   return lines.join("\n");
 }
 
-/* ---------- index ---------- */
-
-function rebuildIndex() {
-  const files = fs
-    .readdirSync(outDir)
-    .filter((name) => /^\d{4}-\d{2}-\d{2}\.md$/.test(name))
-    .sort()
-    .reverse();
-
-  const rows = files.map((name) => {
-    const content = fs.readFileSync(path.join(outDir, name), "utf8");
-    const date = name.replace(/\.md$/, "");
-    const count = (key) => {
-      const match = content.match(new RegExp(`${key}:\\s*(\\d+)`));
-      return match ? match[1] : "0";
-    };
-    return `| ${date} | ${count("producthunt")} | ${count("github_trending")} | ${count("hacker_news")} | ${count("hf_models")} | ${count("hf_papers")} | ${count("ai_news")} | [查看](${name}) |`;
-  });
-
-  const md = [
-    "# 每日趋势日报索引",
-    "",
-    "> 每天 08:00（北京时间）自动采集 Product Hunt、GitHub Trending、Hacker News、Hugging Face 与 TechCrunch AI，并整理成 Markdown 存档。",
-    "",
-    files.length
-      ? [
-          "| 日期 | Product Hunt | GitHub Trending | Hacker News | HF 模型 | HF 论文 | AI 新闻 | 文件 |",
-          "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
-          ...rows
-        ].join("\n")
-      : "_暂无日报，首次运行 workflow 后自动生成。_",
-    ""
-  ].join("\n");
-
-  fs.writeFileSync(path.join(outDir, "README.md"), md, "utf8");
-}
-
 /* ---------- main ---------- */
 
 async function main() {
@@ -614,10 +579,14 @@ async function main() {
   const markdown = buildDigest({ date: today, generatedAt, data, status });
   const outFile = path.join(outDir, `${today}.md`);
   fs.writeFileSync(outFile, markdown, "utf8");
-  rebuildIndex();
-
   console.log(`written: ${path.relative(root, outFile)}`);
-  console.log(`written: ${path.relative(root, path.join(outDir, "README.md"))}`);
+
+  // Rebuild digests/README.md + digests/trends-data.js and prune expired digests.
+  const built = buildTrendsIndex({ digestsDir: outDir, today, retentionDays: 30 });
+  console.log(`hotspot data: ${built.kept.length} digests, ${built.payload.items.length} items`);
+  console.log(`written: ${path.relative(root, built.readmeFile)}`);
+  console.log(`written: ${path.relative(root, built.dataFile)}`);
+  if (built.removed.length) console.log(`removed expired digests: ${built.removed.join(", ")}`);
 
   if (rawOut) {
     const rawPath = path.resolve(root, rawOut);

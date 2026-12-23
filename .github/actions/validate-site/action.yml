@@ -1,5 +1,5 @@
 name: Validate static site
-description: Validate sites.js schema, HTML anchors, local assets, CSS and llms.txt, then write a JSON report.
+description: Validate sites.js schema, HTML anchors/links, local assets, CSS, hotspot data and llms.txt, then write a JSON report.
 
 inputs:
   report-path:

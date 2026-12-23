@@ -1,5 +1,5 @@
 name: Collect daily trends
-description: Collect Product Hunt, GitHub Trending, Hacker News, Hugging Face and TechCrunch AI, then write a Markdown digest and index.
+description: Collect Product Hunt, GitHub Trending, Hacker News, Hugging Face and TechCrunch AI, then write a Markdown digest, index and hotspot data.
 
 inputs:
   out-dir:

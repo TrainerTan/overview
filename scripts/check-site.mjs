@@ -7,8 +7,9 @@
  *
  * Checks:
  *   - required files exist
- *   - sites.js / app.js compile and sites.js matches the expected schema
+ *   - sites.js / app.js / trends.js compile and sites.js matches the expected schema
  *   - HTML has a title, unique ids, working in-page anchors and local assets
+ *   - digests/trends-data.js is valid, uses a <= 31 day window and has no expired digest pages
  *   - styles.css braces are balanced
  *   - llms.txt exists and mentions the site title
  */
@@ -43,11 +44,15 @@ function exists(rel) {
 /* ---------- 1. Required files ---------- */
 const requiredFiles = [
   "index.html",
+  "trends.html",
   "styles.css",
   "app.js",
+  "trends.js",
   "sites.js",
   "llms.txt",
   "README.md",
+  "digests/README.md",
+  "digests/trends-data.js",
   "assets/favicon.svg"
 ];
 for (const file of requiredFiles) {
@@ -57,7 +62,7 @@ for (const file of requiredFiles) {
 /* ---------- 2. scripts & config schema ---------- */
 let config = null;
 try {
-  for (const script of ["sites.js", "app.js"]) {
+  for (const script of ["sites.js", "app.js", "trends.js"]) {
     new vm.Script(read(script), { filename: script });
     check(`syntax: ${script}`, true);
   }
@@ -148,6 +153,133 @@ if (config && typeof config === "object") {
       missingAssets.length === 0,
       missingAssets.length ? missingAssets.join(", ") : `${localAssets.length} references`
     );
+
+    const hasHotspotEntry = /href="trends\.html"/.test(html);
+    const hasDigestEntry = /digests\//.test(html);
+    check(
+      "html: index links to hotspot page and digest library",
+      hasHotspotEntry && hasDigestEntry,
+      `${hasHotspotEntry ? "trends.html" : "missing trends.html"}, ${hasDigestEntry ? "digests/" : "missing digests/"}`
+    );
+  }
+
+  if (exists("trends.html")) {
+    const html = read("trends.html");
+    const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || "";
+    check("trends html: <title> is present", Boolean(title.trim()), JSON.stringify(title));
+    check("trends html: <title> mentions 热点追踪", title.includes("热点追踪"));
+
+    const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+    const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
+    check("trends html: ids are unique", duplicates.length === 0, [...new Set(duplicates)].join(", "));
+
+    const anchors = [...html.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
+    const missingAnchors = [...new Set(anchors.filter((a) => a && !ids.includes(a)))];
+    check("trends html: in-page anchors resolve", missingAnchors.length === 0, missingAnchors.join(", "));
+
+    const localAssets = [
+      ...new Set(
+        [...html.matchAll(/(?:href|src)="([^"]+)"/g)]
+          .map((m) => m[1])
+          .filter((url) => !/^(?:https?:)?\/\//i.test(url))
+          .filter((url) => !/^(?:#|mailto:|tel:|data:|javascript:)/i.test(url))
+          .map((url) => url.split(/[?#]/)[0])
+          .filter(Boolean)
+      )
+    ];
+    const missingAssets = localAssets.filter((asset) => !exists(asset));
+    check(
+      "trends html: local assets exist",
+      missingAssets.length === 0,
+      missingAssets.length ? missingAssets.join(", ") : `${localAssets.length} references`
+    );
+    check(
+      "trends html: loads hotspot data and links to digest library",
+      html.includes("digests/trends-data.js") && html.includes("digests/README.md")
+    );
+  }
+
+  /* ---------- 3b. Hotspot data & retention ---------- */
+  if (exists("digests/trends-data.js")) {
+    try {
+      const sandbox = { window: {} };
+      vm.runInNewContext(read("digests/trends-data.js"), sandbox, {
+        filename: "digests/trends-data.js",
+        timeout: 2000
+      });
+      const trends = sandbox.window.TRENDS_DATA;
+      const isObject = Boolean(trends && typeof trends === "object");
+      check("trends data: window.TRENDS_DATA is defined", isObject);
+
+      if (isObject) {
+        const retentionDays = Number(trends.retentionDays);
+        const days = Array.isArray(trends.days) ? trends.days : [];
+        const items = Array.isArray(trends.items) ? trends.items : [];
+        const categories = Array.isArray(trends.categories) ? trends.categories : [];
+        const tags = Array.isArray(trends.tags) ? trends.tags : [];
+        const windowStart = (trends.window && trends.window.start) || "";
+        const windowEnd = (trends.window && trends.window.end) || "";
+
+        check(
+          "trends data: retention window is at most one month",
+          retentionDays >= 1 && retentionDays <= 31,
+          `${retentionDays} days`
+        );
+        check(
+          "trends data: window dates are set",
+          /^\d{4}-\d{2}-\d{2}$/.test(windowStart) && /^\d{4}-\d{2}-\d{2}$/.test(windowEnd) && windowStart <= windowEnd,
+          `${windowStart} ~ ${windowEnd}`
+        );
+        check(
+          "trends data: days fit inside retention window",
+          days.length <= retentionDays &&
+            days.every((day) => day.date >= windowStart && day.date <= windowEnd) &&
+            days.every((day) => /^digests\/\d{4}-\d{2}-\d{2}\.md$/.test(day.digest || "")),
+          `${days.length} days`
+        );
+
+        const badItems = items.filter(
+          (item) =>
+            !item ||
+            typeof item.id !== "string" ||
+            typeof item.title !== "string" ||
+            !item.title.trim() ||
+            !/^https?:\/\//i.test(item.url || "") ||
+            !/^\d{4}-\d{2}-\d{2}$/.test(item.date || "") ||
+            item.date < windowStart ||
+            item.date > windowEnd ||
+            typeof item.category !== "string" ||
+            !Array.isArray(item.tags)
+        );
+        const itemTotal = days.reduce((sum, day) => sum + (Number(day.itemCount) || 0), 0);
+        check(
+          "trends data: items are tagged and inside the window",
+          badItems.length === 0 && items.length === itemTotal,
+          `${items.length} items, ${badItems.length} invalid`
+        );
+        check(
+          "trends data: categories and tags are defined",
+          categories.length > 0 &&
+            tags.length > 0 &&
+            categories.every((c) => c && c.id && c.label) &&
+            tags.every((t) => t && t.id && t.label),
+          `${categories.length} categories, ${tags.length} tags`
+        );
+
+        const digestDir = path.join(root, "digests");
+        const expired = fs
+          .readdirSync(digestDir)
+          .filter((name) => /^\d{4}-\d{2}-\d{2}\.md$/.test(name) && name.slice(0, 10) < windowStart)
+          .sort();
+        check(
+          "trends data: expired digest pages are removed",
+          expired.length === 0,
+          expired.length ? expired.join(", ") : `>= ${windowStart}`
+        );
+      }
+    } catch (error) {
+      check("trends data: loads without errors", false, error.message);
+    }
   }
 
   /* ---------- 4. CSS braces ---------- */

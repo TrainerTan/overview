@@ -9,6 +9,7 @@ on:
     branches: ["main"]
     paths:
       - "scripts/collect-trends.mjs"
+      - "scripts/build-trends-index.mjs"
       - "scripts/curate-with-copilot.mjs"
       - ".github/actions/collect-trends/action.yml"
       - ".github/workflows/daily-digest.yml"
