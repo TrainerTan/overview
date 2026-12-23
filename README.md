@@ -51,7 +51,7 @@ python -m http.server 8000
 | `.github/actions/collect-trends/action.yml` | **自定义 composite Action**：抓取 Product Hunt、GitHub Trending 与 Hacker News，生成每日 Markdown 日报 |
 | `.github/workflows/ci.yml` | push / PR 时运行校验，并把 `site-report.json` 作为 artifact 上传 |
 | `.github/workflows/link-check.yml` | 每周一 09:00（北京时间）及 `sites.js` 变更时巡检外部链接，结果写入 Step Summary |
-| `.github/workflows/daily-digest.yml` | 每天 08:00（北京时间）自动采集趋势信息，生成 `digests/YYYY-MM-DD.md` 并提交回仓库 |
+| `.github/workflows/daily-digest.yml` | 每天 08:00（北京时间）及采集脚本变更时自动生成 `digests/YYYY-MM-DD.md` 并提交回仓库 |
 | `.github/workflows/deploy-pages.yml` | 校验通过后构建并部署到 GitHub Pages（需将 Pages Source 设为 **GitHub Actions**） |
 | `scripts/check-site.mjs` | 校验脚本，可在本地直接运行 |
 | `scripts/check-links.mjs` | 外链巡检脚本，可在本地直接运行 |

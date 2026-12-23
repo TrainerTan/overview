@@ -5,6 +5,12 @@ on:
     # Every day 00:00 UTC (08:00 Asia/Shanghai)
     - cron: "0 0 * * *"
   workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths:
+      - "scripts/collect-trends.mjs"
+      - ".github/actions/collect-trends/action.yml"
+      - ".github/workflows/daily-digest.yml"
 
 permissions:
   contents: write
