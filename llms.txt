@@ -19,6 +19,15 @@
 - [交互脚本 app.js](https://github.com/TrainerTan/overview/blob/main/app.js)：主题切换、目录渲染、搜索与筛选
 - [样式表 styles.css](https://github.com/TrainerTan/overview/blob/main/styles.css)：设计变量与全部样式
 - [README](https://github.com/TrainerTan/overview/blob/main/README.md)：使用、自定义与部署说明
+- [校验脚本 check-site.mjs](https://github.com/TrainerTan/overview/blob/main/scripts/check-site.mjs)：本地与 CI 共用的站点校验脚本
+- [外链巡检脚本 check-links.mjs](https://github.com/TrainerTan/overview/blob/main/scripts/check-links.mjs)：检查 sites.js 中所有外部链接
+
+## 自动化
+
+- 自定义 composite Action：`.github/actions/validate-site/action.yml`
+- `.github/workflows/ci.yml`：push / PR 时校验站点并上传报告 artifact
+- `.github/workflows/link-check.yml`：每周一巡检外部链接，并写入 Step Summary
+- `.github/workflows/deploy-pages.yml`：校验通过后部署到 GitHub Pages
 
 ## 收录的站点
 

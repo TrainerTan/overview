@@ -1,0 +1,24 @@
+name: Validate static site
+description: Validate sites.js schema, HTML anchors, local assets, CSS and llms.txt, then write a JSON report.
+
+inputs:
+  report-path:
+    description: Path for the JSON validation report, relative to the repository root.
+    required: false
+    default: site-report.json
+  node-version:
+    description: Node.js version used to run the validator.
+    required: false
+    default: "22"
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Run site validation
+      shell: bash
+      run: node "$GITHUB_WORKSPACE/scripts/check-site.mjs" --report "${{ inputs.report-path }}"

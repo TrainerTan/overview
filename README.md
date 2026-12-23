@@ -41,18 +41,55 @@ python -m http.server 8000
 - 修改 `profile` 可更新站点标题、简介、邮箱与 GitHub 链接
 - 强调色在 `styles.css` 顶部的 `--accent` 变量中调整
 
+## 自动化（GitHub Actions）
+
+站点自带一套零依赖的 CI / 巡检脚本与可复用的自定义 Action：
+
+| 文件 | 作用 |
+| --- | --- |
+| `.github/actions/validate-site/action.yml` | **自定义 composite Action**：校验 `sites.js` 结构、HTML 锚点、本地资源、CSS 与 `llms.txt`，输出 JSON 报告 |
+| `.github/workflows/ci.yml` | push / PR 时运行校验，并把 `site-report.json` 作为 artifact 上传 |
+| `.github/workflows/link-check.yml` | 每周一 09:00（北京时间）及 `sites.js` 变更时巡检外部链接，结果写入 Step Summary |
+| `.github/workflows/deploy-pages.yml` | 校验通过后构建并部署到 GitHub Pages（需将 Pages Source 设为 **GitHub Actions**） |
+| `scripts/check-site.mjs` | 校验脚本，可在本地直接运行 |
+| `scripts/check-links.mjs` | 外链巡检脚本，可在本地直接运行 |
+
+本地运行：
+
+```bash
+node scripts/check-site.mjs
+node scripts/check-links.mjs
+```
+
+> 推送 `.github/workflows/` 下的文件需要 token 具备 **Workflows: Read and write** 权限（classic token 为 `workflow` scope）。
+
 ## 部署到 GitHub Pages
 
-所有资源均使用相对路径，既可放在仓库根目录，也可作为子目录（如 `https://<username>.github.io/overview/`）部署：
+**方式一：分支部署（当前使用）**
 
-1. 将 `overview/` 内的文件推送到 `<username>.github.io` 仓库的 `overview/` 目录（或根目录）
-2. 在仓库 **Settings → Pages → Build and deployment** 中选择 **Deploy from a branch**，指向对应分支
-3. 等待数分钟后访问 `https://<username>.github.io/overview/`
+1. 将 `overview/` 内的文件推送到仓库的 `main` 分支
+2. 在仓库 **Settings → Pages → Build and deployment** 中选择 **Deploy from a branch**，指向 `main` / root
+3. 推送后自动构建，访问 `https://<username>.github.io/overview/`
+
+**方式二：GitHub Actions 部署**
+
+1. 确认仓库已包含 `.github/workflows/deploy-pages.yml`
+2. 在 **Settings → Pages → Build and deployment** 中将 **Source** 设为 **GitHub Actions**
+3. 之后每次推送到 `main` 都会先校验再部署
 
 ## 文件结构
 
 ```
 overview/
+├── .github/
+│   ├── actions/validate-site/action.yml   # 自定义校验 Action
+│   └── workflows/
+│       ├── ci.yml                         # 持续校验
+│       ├── link-check.yml                 # 外链巡检
+│       └── deploy-pages.yml               # Pages 部署
+├── scripts/
+│   ├── check-site.mjs                     # 站点校验脚本
+│   └── check-links.mjs                    # 外链巡检脚本
 ├── index.html          # 页面结构
 ├── styles.css          # 设计变量与所有样式
 ├── app.js              # 主题切换、目录渲染、搜索与筛选
