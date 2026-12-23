@@ -121,6 +121,7 @@
   }
 
   const state = readInitialState();
+  const openDates = new Set();
 
   function syncUrl() {
     try {
@@ -211,7 +212,7 @@
     dateSelect.value = state.date;
   }
 
-  /* ---------------- Card & list rendering ---------------- */
+  /* ---------------- Table row & list rendering ---------------- */
   function filteredItems() {
     const q = state.query.trim().toLowerCase();
     return items.filter(function (item) {
@@ -238,7 +239,7 @@
     });
   }
 
-  function renderCard(item) {
+  function renderRow(item) {
     const category = categoryMap.get(item.category) || { id: item.category, label: item.category || "其他" };
     const url = safeUrl(item.url);
     const title = escapeHtml(item.title || "未命名热点");
@@ -257,18 +258,22 @@
     }).join("");
 
     return (
-      '<article class="card hotspot-card" data-category="' + escapeHtml(item.category || "") + '"' +
+      '<tr class="hotspot-row" data-category="' + escapeHtml(item.category || "") + '"' +
         ' data-source="' + escapeHtml(item.source || "") + '">' +
-        '<div class="hotspot-top">' +
-          '<span class="cat-badge" data-cat="' + escapeHtml(category.id) + '">' + escapeHtml(category.label) + "</span>" +
+        '<td class="col-category"><span class="cat-badge" data-cat="' + escapeHtml(category.id) + '">' +
+          escapeHtml(category.label) + "</span></td>" +
+        '<td class="col-hotspot">' +
+          '<div class="hotspot-title">' + titleHtml + "</div>" +
+          (item.summary ? '<p class="hotspot-summary">' + escapeHtml(item.summary) + "</p>" : "") +
+        "</td>" +
+        '<td class="col-tags">' +
+          (tagsHtml ? '<div class="hotspot-tags">' + tagsHtml + "</div>" : '<span class="cell-muted">—</span>') +
+        "</td>" +
+        '<td class="col-source">' +
           '<span class="source-badge">' + escapeHtml(item.sourceLabel || item.source || "") + "</span>" +
-          '<time class="hotspot-date" datetime="' + escapeHtml(item.date || "") + '">' + escapeHtml(item.date || "") + "</time>" +
-        "</div>" +
-        '<h3 class="hotspot-title">' + titleHtml + "</h3>" +
-        (item.summary ? '<p class="hotspot-summary">' + escapeHtml(item.summary) + "</p>" : "") +
-        (item.meta ? '<p class="hotspot-meta">' + escapeHtml(item.meta) + "</p>" : "") +
-        (tagsHtml ? '<div class="hotspot-tags">' + tagsHtml + "</div>" : "") +
-      "</article>"
+          (item.meta ? '<div class="hotspot-meta">' + escapeHtml(item.meta) + "</div>" : "") +
+        "</td>" +
+      "</tr>"
     );
   }
 
@@ -307,17 +312,47 @@
     });
     const orderedDates = Array.from(grouped.keys()).sort().reverse();
 
+    // Default view: only the latest day (today) is expanded, older days collapse.
+    // Users can toggle any day; changing filters resets to the latest matching day.
+    openDates.clear();
+    if (state.date !== "all" && orderedDates.indexOf(state.date) !== -1) {
+      openDates.add(state.date);
+    } else {
+      openDates.add(orderedDates[0]);
+    }
+
     listEl.innerHTML = orderedDates.map(function (date) {
       const dayItems = grouped.get(date);
       const day = dayMap.get(date);
-      const safeId = /^\d{4}-\d{2}-\d{2}$/.test(date) ? "day-" + date : "day-unknown";
+      const safeId = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : "unknown";
+      const panelId = "day-panel-" + safeId;
+      const open = openDates.has(date);
       return (
-        '<section class="hotspot-day" aria-labelledby="' + safeId + '">' +
+        '<section class="hotspot-day' + (open ? "" : " is-collapsed") + '" data-date="' + escapeHtml(date) + '">' +
           '<div class="hotspot-day-head">' +
-            "<h3>" + escapeHtml(date) + '<span class="day-count">' + formatNumber(dayItems.length) + " 条</span></h3>" +
+            '<h3 class="hotspot-day-title">' +
+              '<button type="button" class="hotspot-day-toggle" aria-expanded="' + open + '" aria-controls="' + panelId + '">' +
+                '<span class="chevron" aria-hidden="true">›</span>' +
+                '<span class="day-date">' + escapeHtml(date) + "</span>" +
+                '<span class="day-count">' + formatNumber(dayItems.length) + " 条</span>" +
+              "</button>" +
+            "</h3>" +
             '<a class="day-link" href="' + escapeHtml(dayDigestHref(date, day)) + '">查看当日日报 →</a>' +
           "</div>" +
-          '<div class="hotspot-grid">' + dayItems.map(renderCard).join("") + "</div>" +
+          '<div class="hotspot-day-body" id="' + panelId + '"' + (open ? "" : " hidden") + ">" +
+            '<div class="hotspot-table-wrap">' +
+              '<table class="hotspot-table">' +
+                '<caption class="sr-only">' + escapeHtml(date) + " 热点列表</caption>" +
+                "<thead><tr>" +
+                  '<th scope="col">分类</th>' +
+                  '<th scope="col">热点</th>' +
+                  '<th scope="col">标签</th>' +
+                  '<th scope="col">来源 / 指标</th>' +
+                "</tr></thead>" +
+                "<tbody>" + dayItems.map(renderRow).join("") + "</tbody>" +
+              "</table>" +
+            "</div>" +
+          "</div>" +
         "</section>"
       );
     }).join("");
@@ -379,20 +414,34 @@
 
   if (listEl) {
     listEl.addEventListener("click", function (event) {
-      const btn = event.target.closest(".hotspot-tag");
-      if (!btn) return;
-      const tag = btn.getAttribute("data-tag") || "all";
-      state.tag = state.tag === tag ? "all" : tag;
-      renderTagFilters();
-      render();
-      syncUrl();
-      const target = document.getElementById("hotspots");
-      if (target) {
-        target.scrollIntoView({
-          behavior: prefersReducedMotion.matches ? "auto" : "smooth",
-          block: "start"
-        });
+      const tagBtn = event.target.closest(".hotspot-tag");
+      if (tagBtn) {
+        const tag = tagBtn.getAttribute("data-tag") || "all";
+        state.tag = state.tag === tag ? "all" : tag;
+        renderTagFilters();
+        render();
+        syncUrl();
+        const target = document.getElementById("hotspots");
+        if (target) {
+          target.scrollIntoView({
+            behavior: prefersReducedMotion.matches ? "auto" : "smooth",
+            block: "start"
+          });
+        }
+        return;
       }
+
+      const toggle = event.target.closest(".hotspot-day-toggle");
+      if (!toggle) return;
+      const section = toggle.closest(".hotspot-day");
+      const panel = section ? section.querySelector(".hotspot-day-body") : null;
+      const date = section ? section.getAttribute("data-date") || "" : "";
+      const isOpen = toggle.getAttribute("aria-expanded") === "true";
+      toggle.setAttribute("aria-expanded", String(!isOpen));
+      if (section) section.classList.toggle("is-collapsed", isOpen);
+      if (panel) panel.hidden = isOpen;
+      if (isOpen) openDates.delete(date);
+      else openDates.add(date);
     });
   }
 
