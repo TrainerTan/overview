@@ -1,5 +1,5 @@
 name: Collect daily trends
-description: Collect Product Hunt, GitHub Trending and Hacker News, then write a Markdown digest and index.
+description: Collect Product Hunt, GitHub Trending, Hacker News, Hugging Face and TechCrunch AI, then write a Markdown digest and index.
 
 inputs:
   out-dir:
@@ -20,6 +20,18 @@ inputs:
     default: "10"
   hn-limit:
     description: Maximum number of Hacker News stories.
+    required: false
+    default: "8"
+  hf-limit:
+    description: Maximum number of Hugging Face trending models.
+    required: false
+    default: "8"
+  paper-limit:
+    description: Maximum number of Hugging Face daily papers.
+    required: false
+    default: "6"
+  news-limit:
+    description: Maximum number of TechCrunch AI news items.
     required: false
     default: "8"
   node-version:
@@ -43,4 +55,7 @@ runs:
           --raw-out "${{ inputs.raw-out }}" \
           --ph-limit "${{ inputs.ph-limit }}" \
           --gh-limit "${{ inputs.gh-limit }}" \
-          --hn-limit "${{ inputs.hn-limit }}"
+          --hn-limit "${{ inputs.hn-limit }}" \
+          --hf-limit "${{ inputs.hf-limit }}" \
+          --paper-limit "${{ inputs.paper-limit }}" \
+          --news-limit "${{ inputs.news-limit }}"

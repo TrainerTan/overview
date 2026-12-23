@@ -6,8 +6,11 @@
  * Usage:
  *   node scripts/collect-trends.mjs [--out-dir digests] [--date YYYY-MM-DD]
  *                                   [--ph-limit 10] [--gh-limit 10] [--hn-limit 8]
+ *                                   [--hf-limit 8] [--paper-limit 6] [--news-limit 8]
  *                                   [--raw-out <path>]
  *
+ * Sources: Product Hunt, GitHub Trending, Hacker News, Hugging Face trending
+ * models, Hugging Face daily papers and TechCrunch AI news.
  * --raw-out writes the collected raw items as JSON, which can be passed to
  * scripts/curate-with-copilot.mjs for AI curation.
  *
@@ -39,7 +42,10 @@ const today = /^\d{4}-\d{2}-\d{2}$/.test(dateArg) ? dateArg : new Date().toISOSt
 const limits = {
   ph: clampInt(arg("--ph-limit", "10"), 1, 20, 10),
   gh: clampInt(arg("--gh-limit", "10"), 1, 25, 10),
-  hn: clampInt(arg("--hn-limit", "8"), 1, 20, 8)
+  hn: clampInt(arg("--hn-limit", "8"), 1, 20, 8),
+  hf: clampInt(arg("--hf-limit", "8"), 1, 20, 8),
+  papers: clampInt(arg("--paper-limit", "6"), 1, 20, 6),
+  news: clampInt(arg("--news-limit", "8"), 1, 20, 8)
 };
 
 const UA =
@@ -63,6 +69,24 @@ const SOURCES = [
     label: "Hacker News",
     url: "https://hacker-news.firebaseio.com/v0/topstories.json",
     accept: "application/json"
+  },
+  {
+    key: "hf",
+    label: "Hugging Face Models",
+    url: `https://huggingface.co/api/models?sort=trendingScore&direction=-1&limit=${limits.hf}`,
+    accept: "application/json"
+  },
+  {
+    key: "papers",
+    label: "Hugging Face Papers",
+    url: `https://huggingface.co/api/daily_papers?limit=${limits.papers}`,
+    accept: "application/json"
+  },
+  {
+    key: "news",
+    label: "TechCrunch AI",
+    url: "https://techcrunch.com/category/artificial-intelligence/feed/",
+    accept: "application/rss+xml, application/xml;q=0.9, */*;q=0.8"
   }
 ];
 
@@ -100,12 +124,16 @@ function decodeEntities(text) {
     .replace(/&amp;/g, "&");
 }
 
+function stripCdata(text) {
+  return String(text ?? "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1");
+}
+
 function stripTags(html) {
   return String(html ?? "").replace(/<[^>]*>/g, " ");
 }
 
 function clean(text) {
-  return decodeEntities(stripTags(text)).replace(/\s+/g, " ").trim();
+  return decodeEntities(stripTags(stripCdata(text))).replace(/\s+/g, " ").trim();
 }
 
 function truncate(text, max) {
@@ -235,6 +263,86 @@ async function collectHackerNews() {
   return items;
 }
 
+/* ---------- Hugging Face ---------- */
+
+function parseHuggingFaceModels(jsonText) {
+  let list;
+  try {
+    list = JSON.parse(jsonText);
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(list)) return [];
+
+  const items = [];
+  for (const model of list) {
+    const id = model && (model.id || model.modelId || model.name);
+    if (!id) continue;
+    const tags = Array.isArray(model.tags) ? model.tags.filter((tag) => typeof tag === "string") : [];
+    items.push({
+      id: String(id),
+      url: `https://huggingface.co/${id}`,
+      likes: toInt(model.likes),
+      downloads: toInt(model.downloads),
+      task: String(model.pipeline_tag || model.task || "—"),
+      tags: tags.slice(0, 3)
+    });
+    if (items.length >= limits.hf) break;
+  }
+  return items;
+}
+
+function parseHuggingFacePapers(jsonText) {
+  let list;
+  try {
+    list = JSON.parse(jsonText);
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(list)) return [];
+
+  const items = [];
+  for (const entry of list) {
+    if (!entry || typeof entry !== "object") continue;
+    const paper = entry.paper && typeof entry.paper === "object" ? entry.paper : entry;
+    const rawId = String(paper.id || entry.id || entry.paperId || "").trim();
+    const title = truncate(clean(entry.title || paper.title || ""), 160);
+    if (!title) continue;
+    const date = String(entry.publishedAt || paper.publishedAt || "").slice(0, 10);
+    items.push({
+      id: rawId || title,
+      title,
+      url: `https://huggingface.co/papers/${rawId || ""}`,
+      summary: truncate(clean(paper.summary || entry.summary || entry.ai_summary || ""), 180),
+      upvotes: Math.max(toInt(entry.upvotes), toInt(paper.upvotes)),
+      date
+    });
+    if (items.length >= limits.papers) break;
+  }
+  return items;
+}
+
+/* ---------- AI news (RSS) ---------- */
+
+function parseNewsRss(xml) {
+  const blocks = [...String(xml ?? "").matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => m[1]);
+  const items = [];
+
+  for (const block of blocks) {
+    const title = truncate(clean((block.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || ""), 160);
+    const url = clean((block.match(/<link>([\s\S]*?)<\/link>/) || [])[1] || "");
+    if (!title || !/^https?:\/\//i.test(url)) continue;
+    const summary = truncate(clean((block.match(/<description>([\s\S]*?)<\/description>/) || [])[1] || ""), 200);
+    const author = clean((block.match(/<dc:creator>([\s\S]*?)<\/dc:creator>/) || [])[1] || "");
+    const publishedAt = clean((block.match(/<pubDate>([\s\S]*?)<\/pubDate>/) || [])[1] || "");
+    items.push({ title, url, summary, author, publishedAt });
+    if (items.length >= limits.news) break;
+  }
+  return items;
+}
+
+export { parseHuggingFaceModels, parseHuggingFacePapers, parseNewsRss };
+
 /* ---------- formatting ---------- */
 
 function languageDistribution(ghItems) {
@@ -254,22 +362,24 @@ function sourceLabel(ok) {
 }
 
 function buildDigest({ date, generatedAt, data, status }) {
-  const { ph, gh, hn } = data;
+  const { ph, gh, hn, hf, papers, news } = data;
   const lines = [];
 
   lines.push("---");
   lines.push(`date: ${date}`);
   lines.push(`generated_at: ${generatedAt}`);
-  lines.push("sources: [producthunt, github-trending, hacker-news]");
   lines.push(
-    `counts: { producthunt: ${ph.length}, github_trending: ${gh.length}, hacker_news: ${hn.length} }`
+    "sources: [producthunt, github-trending, hacker-news, huggingface-models, huggingface-papers, techcrunch-ai]"
+  );
+  lines.push(
+    `counts: { producthunt: ${ph.length}, github_trending: ${gh.length}, hacker_news: ${hn.length}, hf_models: ${hf.length}, hf_papers: ${papers.length}, ai_news: ${news.length} }`
   );
   lines.push("---");
   lines.push("");
   lines.push(`# 每日趋势日报 · ${date}`);
   lines.push("");
   lines.push(
-    `> 自动采集并整理自 Product Hunt、GitHub Trending 与 Hacker News · 生成时间 ${generatedAt.replace("T", " ").slice(0, 16)} UTC · [返回索引](README.md)`
+    `> 自动采集并整理自 Product Hunt、GitHub Trending、Hacker News、Hugging Face 与 TechCrunch AI · 生成时间 ${generatedAt.replace("T", " ").slice(0, 16)} UTC · [返回索引](README.md)`
   );
   lines.push("");
 
@@ -299,8 +409,28 @@ function buildDigest({ date, generatedAt, data, status }) {
   } else {
     lines.push("- **Hacker News**：今日数据抓取失败，请稍后重试。");
   }
+  if (hf.length) {
+    const top = hf[0];
+    lines.push(
+      `- **Hugging Face 模型**：${mdLink(top.id, top.url)} 趋势居前（${top.likes.toLocaleString("en-US")} likes · ${top.downloads.toLocaleString("en-US")} 次下载）`
+    );
+  } else {
+    lines.push("- **Hugging Face 模型**：今日数据抓取失败，请稍后重试。");
+  }
+  if (papers.length) {
+    const top = [...papers].sort((a, b) => b.upvotes - a.upvotes)[0];
+    lines.push(`- **Hugging Face 论文**：${mdLink(top.title, top.url)} 获 ${top.upvotes} upvotes`);
+  } else {
+    lines.push("- **Hugging Face 论文**：今日数据抓取失败，请稍后重试。");
+  }
+  if (news.length) {
+    const top = news[0];
+    lines.push(`- **TechCrunch AI**：${mdLink(top.title, top.url)}`);
+  } else {
+    lines.push("- **TechCrunch AI**：今日数据抓取失败，请稍后重试。");
+  }
   lines.push(
-    `- **数据源状态**：Product Hunt ${sourceLabel(status.ph)} · GitHub Trending ${sourceLabel(status.gh)} · Hacker News ${sourceLabel(status.hn)}`
+    `- **数据源状态**：Product Hunt ${sourceLabel(status.ph)} · GitHub Trending ${sourceLabel(status.gh)} · Hacker News ${sourceLabel(status.hn)} · Hugging Face 模型 ${sourceLabel(status.hf)} · HF 论文 ${sourceLabel(status.papers)} · TechCrunch AI ${sourceLabel(status.news)}`
   );
   lines.push("");
 
@@ -353,10 +483,56 @@ function buildDigest({ date, generatedAt, data, status }) {
   }
   lines.push("");
 
+  /* Hugging Face Models */
+  lines.push("## Hugging Face · 热门模型");
+  lines.push("");
+  if (hf.length) {
+    lines.push("| # | 模型 | 任务 | Likes | 下载量 |");
+    lines.push("| ---: | --- | --- | ---: | ---: |");
+    hf.forEach((item, index) => {
+      lines.push(
+        `| ${index + 1} | ${mdLink(item.id, item.url)} | ${esc(item.task)} | ${item.likes.toLocaleString("en-US")} | ${item.downloads.toLocaleString("en-US")} |`
+      );
+    });
+  } else {
+    lines.push("_今日 Hugging Face 热门模型数据抓取失败。_");
+  }
+  lines.push("");
+
+  /* Hugging Face Papers */
+  lines.push("## Hugging Face · 每日论文");
+  lines.push("");
+  if (papers.length) {
+    lines.push("| # | 论文 | Upvotes | 日期 | 摘要 |");
+    lines.push("| ---: | --- | ---: | --- | --- |");
+    papers.forEach((item, index) => {
+      lines.push(
+        `| ${index + 1} | ${mdLink(item.title, item.url)} | ${item.upvotes} | ${esc(item.date || "—")} | ${esc(item.summary)} |`
+      );
+    });
+  } else {
+    lines.push("_今日 Hugging Face 每日论文数据抓取失败。_");
+  }
+  lines.push("");
+
+  /* AI news */
+  lines.push("## AI 新闻 · TechCrunch");
+  lines.push("");
+  if (news.length) {
+    lines.push("| # | 标题 | 摘要 | 作者 |");
+    lines.push("| ---: | --- | --- | --- |");
+    news.forEach((item, index) => {
+      lines.push(`| ${index + 1} | ${mdLink(item.title, item.url)} | ${esc(item.summary)} | ${esc(item.author)} |`);
+    });
+  } else {
+    lines.push("_今日 TechCrunch AI 新闻数据抓取失败。_");
+  }
+  lines.push("");
+
   lines.push("---");
   lines.push("");
   lines.push(
-    `_本文件由 GitHub Actions 自动生成于 ${generatedAt}，数据来源：[Product Hunt](https://www.producthunt.com/)、[GitHub Trending](https://github.com/trending)、[Hacker News](https://news.ycombinator.com/)。_`
+    `_本文件由 GitHub Actions 自动生成于 ${generatedAt}，数据来源：[Product Hunt](https://www.producthunt.com/)、[GitHub Trending](https://github.com/trending)、[Hacker News](https://news.ycombinator.com/)、[Hugging Face](https://huggingface.co/)、[TechCrunch AI](https://techcrunch.com/category/artificial-intelligence/)。_`
   );
   lines.push("");
 
@@ -375,20 +551,24 @@ function rebuildIndex() {
   const rows = files.map((name) => {
     const content = fs.readFileSync(path.join(outDir, name), "utf8");
     const date = name.replace(/\.md$/, "");
-    const counts = content.match(
-      /counts:\s*\{\s*producthunt:\s*(\d+),\s*github_trending:\s*(\d+),\s*hacker_news:\s*(\d+)\s*\}/
-    );
-    const [phCount, ghCount, hnCount] = counts ? counts.slice(1) : ["0", "0", "0"];
-    return `| ${date} | ${phCount} | ${ghCount} | ${hnCount} | [查看](${name}) |`;
+    const count = (key) => {
+      const match = content.match(new RegExp(`${key}:\\s*(\\d+)`));
+      return match ? match[1] : "0";
+    };
+    return `| ${date} | ${count("producthunt")} | ${count("github_trending")} | ${count("hacker_news")} | ${count("hf_models")} | ${count("hf_papers")} | ${count("ai_news")} | [查看](${name}) |`;
   });
 
   const md = [
     "# 每日趋势日报索引",
     "",
-    "> 每天 08:00（北京时间）自动采集 Product Hunt、GitHub Trending 与 Hacker News，并整理成 Markdown 存档。",
+    "> 每天 08:00（北京时间）自动采集 Product Hunt、GitHub Trending、Hacker News、Hugging Face 与 TechCrunch AI，并整理成 Markdown 存档。",
     "",
     files.length
-      ? ["| 日期 | Product Hunt | GitHub Trending | Hacker News | 文件 |", "| --- | ---: | ---: | ---: | --- |", ...rows].join("\n")
+      ? [
+          "| 日期 | Product Hunt | GitHub Trending | Hacker News | HF 模型 | HF 论文 | AI 新闻 | 文件 |",
+          "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+          ...rows
+        ].join("\n")
       : "_暂无日报，首次运行 workflow 后自动生成。_",
     ""
   ].join("\n");
@@ -407,13 +587,16 @@ async function main() {
       const raw = await fetchText(source.url, { accept: source.accept });
       if (source.key === "ph") return parseProductHunt(raw);
       if (source.key === "gh") return parseGithubTrending(raw);
-      return collectHackerNews();
+      if (source.key === "hn") return collectHackerNews();
+      if (source.key === "hf") return parseHuggingFaceModels(raw);
+      if (source.key === "papers") return parseHuggingFacePapers(raw);
+      return parseNewsRss(raw);
     })
   );
 
-  const data = { ph: [], gh: [], hn: [] };
-  const status = { ph: false, gh: false, hn: false };
-  const keys = ["ph", "gh", "hn"];
+  const keys = SOURCES.map((source) => source.key);
+  const data = Object.fromEntries(keys.map((key) => [key, []]));
+  const status = Object.fromEntries(keys.map((key) => [key, false]));
 
   results.forEach((result, index) => {
     const key = keys[index];
@@ -444,13 +627,15 @@ async function main() {
     console.log(`written: ${rawPath}`);
   }
 
-  if (!status.ph && !status.gh && !status.hn) {
+  if (!keys.some((key) => status[key])) {
     console.error("All sources failed; digest contains warnings only.");
     process.exit(1);
   }
 }
 
-main().catch((error) => {
-  console.error(`collect-trends crashed: ${error.message}`);
-  process.exit(1);
-});
+if (path.resolve(process.argv[1] || "") === fileURLToPath(import.meta.url)) {
+  main().catch((error) => {
+    console.error(`collect-trends crashed: ${error.message}`);
+    process.exit(1);
+  });
+}

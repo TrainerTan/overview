@@ -90,14 +90,35 @@ function buildPayload(raw) {
       domain: item.domain,
       url: item.url,
       hnUrl: item.hnUrl
-    }), 12)
+    }), 12),
+    huggingface_models: pick(data.hf, (item) => ({
+      id: item.id,
+      task: item.task,
+      likes: item.likes,
+      downloads: item.downloads,
+      url: item.url
+    }), 10),
+    huggingface_papers: pick(data.papers, (item) => ({
+      id: item.id,
+      title: truncate(item.title, 140),
+      upvotes: item.upvotes,
+      date: item.date || undefined,
+      summary: truncate(item.summary, 160),
+      url: item.url
+    }), 10),
+    techcrunch_ai: pick(data.news, (item) => ({
+      title: truncate(item.title, 140),
+      url: item.url,
+      author: item.author || undefined,
+      publishedAt: item.publishedAt || undefined
+    }), 10)
   };
 }
 
 function buildPrompt(raw) {
   const payload = buildPayload(raw);
   return [
-    `你是一名科技趋势编辑。下面是 ${raw.date} 从 Product Hunt、GitHub Trending 和 Hacker News 自动采集的原始数据（JSON）。`,
+    `你是一名科技趋势编辑。下面是 ${raw.date} 从 Product Hunt、GitHub Trending、Hacker News、Hugging Face（热门模型与每日论文）和 TechCrunch AI 自动采集的原始数据（JSON）。`,
     "请基于这些数据做「梳理和整理」，只输出简体中文 Markdown 正文，不要用代码块包裹，不要写开场白或结束语。",
     "",
     "严格按以下结构输出：",
@@ -105,7 +126,7 @@ function buildPrompt(raw) {
     `${AI_HEADING}`,
     "",
     "### 今日主线",
-    "3-4 条要点：归纳当天最值得关注的主题或趋势，尽量跨数据源建立联系，并标注来源（如 Product Hunt / GitHub Trending / Hacker News）。",
+    "3-4 条要点：归纳当天最值得关注的主题或趋势，尽量跨数据源建立联系，并标注来源（如 Product Hunt / GitHub Trending / Hacker News / Hugging Face / TechCrunch AI）。优先关注 AI 模型、Agent、开源项目与产品发布。",
     "",
     "### 精选推荐",
     "挑出 4-6 个最值得点开的具体条目，每条一行，格式：`- **名称**（来源）— 推荐理由`，名称使用 Markdown 链接指向数据中的 URL。",

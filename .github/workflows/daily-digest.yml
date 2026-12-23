@@ -32,7 +32,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Collect Product Hunt, GitHub Trending and Hacker News
+      - name: Collect Product Hunt, GitHub Trending, Hacker News, Hugging Face and TechCrunch AI
         uses: ./.github/actions/collect-trends
         with:
           out-dir: digests
@@ -40,6 +40,9 @@ jobs:
           ph-limit: "10"
           gh-limit: "10"
           hn-limit: "8"
+          hf-limit: "8"
+          paper-limit: "6"
+          news-limit: "8"
 
       # Best effort: if Copilot CLI cannot be installed or used, the next step
       # warns and keeps the deterministic digest generated above.

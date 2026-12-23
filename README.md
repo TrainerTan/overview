@@ -48,7 +48,7 @@ python -m http.server 8000
 | 文件 | 作用 |
 | --- | --- |
 | `.github/actions/validate-site/action.yml` | **自定义 composite Action**：校验 `sites.js` 结构、HTML 锚点、本地资源、CSS 与 `llms.txt`，输出 JSON 报告 |
-| `.github/actions/collect-trends/action.yml` | **自定义 composite Action**：抓取 Product Hunt、GitHub Trending 与 Hacker News，生成每日 Markdown 日报并导出原始 JSON |
+| `.github/actions/collect-trends/action.yml` | **自定义 composite Action**：抓取 Product Hunt、GitHub Trending、Hacker News、Hugging Face（热门模型 / 每日论文）与 TechCrunch AI，生成每日 Markdown 日报并导出原始 JSON |
 | `.github/workflows/ci.yml` | push / PR 时运行校验，并把 `site-report.json` 作为 artifact 上传 |
 | `.github/workflows/link-check.yml` | 每周一 09:00（北京时间）及 `sites.js` 变更时巡检外部链接，结果写入 Step Summary |
 | `.github/workflows/daily-digest.yml` | 每天 08:00（北京时间）及采集脚本变更时生成 `digests/YYYY-MM-DD.md`，调用 Copilot 梳理后提交回仓库并触发 Pages 部署 |
@@ -64,7 +64,7 @@ python -m http.server 8000
 node scripts/check-site.mjs
 node scripts/check-links.mjs
 node scripts/collect-trends.mjs            # 生成今日日报到 digests/
-node scripts/collect-trends.mjs --date 2026-12-24 --ph-limit 10 --gh-limit 10 --hn-limit 8
+node scripts/collect-trends.mjs --date 2026-12-24 --ph-limit 10 --gh-limit 10 --hn-limit 8 --hf-limit 8 --paper-limit 6 --news-limit 8
 node scripts/collect-trends.mjs --raw-out raw.json   # 同时导出原始 JSON
 node scripts/curate-with-copilot.mjs --raw raw.json  # 本地已登录 copilot CLI 时可生成 AI 梳理
 ```
@@ -72,8 +72,14 @@ node scripts/curate-with-copilot.mjs --raw raw.json  # 本地已登录 copilot C
 ## 每日趋势日报
 
 - 索引：`digests/README.md`，每日存档：`digests/YYYY-MM-DD.md`
-- 数据源：Product Hunt Atom Feed、GitHub Trending（daily）、Hacker News 官方 API
-- 内容：Copilot 梳理（今日主线、精选推荐、编辑观察）、今日速览、Product Hunt 热门产品、GitHub Trending 热门仓库（含语言分布）、Hacker News 热门讨论
+- 数据源（以 AI 为主）：
+  - Product Hunt Atom Feed（新产品）
+  - GitHub Trending（daily，热门开源仓库）
+  - Hacker News 官方 API（热门讨论）
+  - Hugging Face Models API（`trendingScore` 热门模型）
+  - Hugging Face Daily Papers API（每日论文与 upvotes）
+  - TechCrunch AI RSS（AI 行业新闻）
+- 内容：Copilot 梳理（今日主线、精选推荐、编辑观察）、今日速览、Product Hunt 热门产品、GitHub Trending 热门仓库（含语言分布）、Hacker News 热门讨论、Hugging Face 热门模型、Hugging Face 每日论文、TechCrunch AI 新闻
 - **Copilot 梳理**：workflow 安装 `@github/copilot` 并用内置 `GITHUB_TOKEN`（权限 `copilot-requests: write`）调用 Copilot CLI；模型不授予任何工具权限，只根据采集到的 JSON 生成 Markdown 章节，再插入确定性榜单之前。费用计入仓库所有者的 Copilot 席位
 - 降级策略：Copilot CLI 未授权、调用失败或输出不符合格式时，自动保留模板日报并输出 warning，不会让 workflow 失败；单个数据源失败时在日报中标记 ⚠️，全部失败才让任务失败
 - 每天生成后通过 `gh workflow run deploy-pages.yml` 触发 Pages 部署（`GITHUB_TOKEN` 推送的提交不会自动触发其他 workflow）
