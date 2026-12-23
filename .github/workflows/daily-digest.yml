@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: daily-digest
@@ -51,3 +52,11 @@ jobs:
           git commit -m "chore(digest): daily trends ${DATE}"
           git pull --rebase --autostash origin main
           git push origin main
+
+      # Pushes made with GITHUB_TOKEN do not trigger other workflows, so ask
+      # the Pages deployment workflow to publish the freshly committed digest.
+      - name: Trigger Pages deployment
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-pages.yml --ref main
