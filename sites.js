@@ -49,6 +49,14 @@ window.SITE_HUB = {
       icon: "⌘"
     },
     {
+      title: "热点追踪",
+      url: "https://trainertan.github.io/overview/trends.html",
+      description: "来自 digests/ 的 AI 热点信息库，自动分类打标，滚动保留最近 30 天。",
+      category: "project",
+      tags: ["AI", "热点", "日报"],
+      icon: "🔥"
+    },
+    {
       title: "写作与笔记",
       url: "",
       description: "技术总结、读书笔记和一些没来得及分类的想法。",
