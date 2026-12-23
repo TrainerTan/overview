@@ -19,7 +19,7 @@ window.SITE_HUB = {
     subtitle: "Everything I build, in one place.",
     description: "这里收录了我做过的各类站点——项目、笔记、工具与实验。挑一个入口，随便逛逛。",
     email: "hello@example.com",
-    github: "https://github.com/0verleaves"
+    github: "https://github.com/TrainerTan"
   },
 
   categories: [
@@ -32,17 +32,17 @@ window.SITE_HUB = {
 
   sites: [
     {
-      title: "个人主页",
-      url: "https://0verleaves.github.io/",
-      description: "最初的那个 GitHub Pages 欢迎页，一切开始的地方。",
+      title: "Agent 工作台",
+      url: "https://trainertan.github.io/overview/",
+      description: "Jasper's Agent工作台——各类站点、工具与项目的统一入口。",
       category: "project",
-      tags: ["GitHub Pages", "起点"],
-      icon: "👋",
+      tags: ["GitHub Pages", "总览"],
+      icon: "🛠",
       featured: true
     },
     {
       title: "代码仓库",
-      url: "https://github.com/0verleaves",
+      url: "https://github.com/TrainerTan",
       description: "开源项目、练习代码与零散的灵感提交记录。",
       category: "project",
       tags: ["GitHub", "Open Source"],
