@@ -39,7 +39,8 @@ jobs:
           out-dir: digests
           raw-out: ${{ runner.temp }}/trends-raw.json
           ph-limit: "10"
-          gh-limit: "10"
+          gh-limit: "25"
+          gh-board-limit: "15"
           hn-limit: "8"
           hf-limit: "8"
           paper-limit: "6"

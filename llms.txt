@@ -25,7 +25,7 @@
 - [README](https://github.com/TrainerTan/overview/blob/main/README.md)：使用、自定义与部署说明
 - [校验脚本 check-site.mjs](https://github.com/TrainerTan/overview/blob/main/scripts/check-site.mjs)：本地与 CI 共用的站点校验脚本
 - [外链巡检脚本 check-links.mjs](https://github.com/TrainerTan/overview/blob/main/scripts/check-links.mjs)：检查 sites.js 中所有外部链接
-- [趋势采集脚本 collect-trends.mjs](https://github.com/TrainerTan/overview/blob/main/scripts/collect-trends.mjs)：采集 Product Hunt、GitHub Trending（新增优先、增长快、前 10）、Hacker News、Hugging Face 与 TechCrunch AI 并生成日报
+- [趋势采集脚本 collect-trends.mjs](https://github.com/TrainerTan/overview/blob/main/scripts/collect-trends.mjs)：采集 Product Hunt、GitHub Trending（全量候选 + 新增项目 / 增长最快 / 今日最火三榜）、Hacker News、Hugging Face 与 TechCrunch AI 并生成日报
 - [热点索引脚本 build-trends-index.mjs](https://github.com/TrainerTan/overview/blob/main/scripts/build-trends-index.mjs)：解析 `digests/*.md`，生成 `digests/trends-data.js` 与索引，并清理超出最近 30 天窗口的旧日报
 - [Copilot 梳理脚本 curate-with-copilot.mjs](https://github.com/TrainerTan/overview/blob/main/scripts/curate-with-copilot.mjs)：调用 Copilot CLI 为日报生成「今日主线 / 精选推荐 / 编辑观察」，失败时自动降级为模板日报
 - [每日趋势日报索引](https://github.com/TrainerTan/overview/blob/main/digests/README.md)：每天 08:00（北京时间）自动更新的趋势归档
@@ -35,7 +35,7 @@
 - 自定义 composite Action：`.github/actions/validate-site/action.yml`（站点校验）、`.github/actions/collect-trends/action.yml`（趋势采集）
 - `.github/workflows/ci.yml`：push / PR 时校验站点并上传报告 artifact
 - `.github/workflows/link-check.yml`：每周一巡检外部链接，并写入 Step Summary
-- `.github/workflows/daily-digest.yml`：每天 08:00（北京时间）采集 Product Hunt、GitHub Trending（新增优先、增长快、前 10）、Hacker News、Hugging Face（热门模型 / 每日论文）与 TechCrunch AI，调用 GitHub Copilot CLI（`copilot-requests: write`）梳理，生成 `digests/YYYY-MM-DD.md` 后提交回仓库并触发 Pages 部署
+- `.github/workflows/daily-digest.yml`：每天 08:00（北京时间）采集 Product Hunt、GitHub Trending（全量候选 + 新增项目 / 增长最快 / 今日最火三榜）、Hacker News、Hugging Face（热门模型 / 每日论文）与 TechCrunch AI，调用 GitHub Copilot CLI（`copilot-requests: write`）梳理，生成 `digests/YYYY-MM-DD.md` 后提交回仓库并触发 Pages 部署
 - `.github/workflows/deploy-pages.yml`：校验通过后部署到 GitHub Pages
 
 ## 收录的站点

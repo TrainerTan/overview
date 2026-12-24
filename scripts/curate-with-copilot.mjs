@@ -83,10 +83,11 @@ function buildPayload(raw) {
       stars: item.stars,
       starsToday: item.starsToday,
       isNew: Boolean(item.isNew),
-      status: item.isNew ? "新增" : "在榜",
+      status: item.status || (item.isNew ? "新增" : "在榜"),
       trendingRank: item.trendingRank,
+      growthRank: item.growthRank,
       url: item.url
-    }), 12),
+    }), 30),
     hacker_news: pick(data.hn, (item) => ({
       title: item.title,
       score: item.score,
@@ -141,7 +142,7 @@ function buildPrompt(raw) {
     "要求：",
     "- 只能使用给定数据，禁止编造数据中不存在的产品、仓库、数字或事实；引用数字时须与数据一致。",
     "- 如果某个来源的 status 为 false（抓取失败），请在开头明确说明该来源缺失。",
-    "- GitHub Trending 榜单已按「新增优先、今日新增 Stars 增长快、前 10」策略筛选，isNew=true 表示较上一份日报新增上榜，可在推荐理由中体现「新增」或增长表现。",
+    "- GitHub Trending 本次采集页面全部候选（data.gh，最多 30 个），并在日报下方拆成三个榜单：新增项目（isNew=true，较上一份日报首次上榜）、增长最快（growthRank 越小增长越快，按 starsToday 降序）、今日最火（trendingRank 越小越靠前，按官方排名）。每个榜单默认展示 15 个，数据不足时展示实际数量；status=首次记录 表示暂无历史快照，不代表新增。可在推荐理由中体现「新增」或增长表现，禁止把首次记录说成新增。",
     "- 语言简洁、有信息密度，总字数控制在 500-800 字。",
     "- 不要重复列出完整榜单表格（正文下方已有完整榜单）。",
     "- 不要调用任何工具，直接根据下面的数据作答。",

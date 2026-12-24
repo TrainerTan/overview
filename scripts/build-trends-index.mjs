@@ -213,6 +213,7 @@ function parseGithubRow(cells) {
   const metaParts = [];
   if (status === "新增") metaParts.push("新增上榜");
   else if (status === "在榜") metaParts.push("在榜");
+  else if (status) metaParts.push(status);
   if (language) metaParts.push(language);
   if (todayStars) metaParts.push(`今日 +${todayStars} stars`);
   if (total) metaParts.push(`总计 ${total} stars`);

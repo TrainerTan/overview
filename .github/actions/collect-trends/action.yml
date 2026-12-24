@@ -15,9 +15,13 @@ inputs:
     required: false
     default: "10"
   gh-limit:
-    description: Maximum number of GitHub Trending repositories selected after the new-first, fastest-growing ranking.
+    description: Maximum number of GitHub Trending candidates collected from the daily page.
     required: false
-    default: "10"
+    default: "25"
+  gh-board-limit:
+    description: Maximum repositories shown in each GitHub board (new arrivals, fastest-growing, hottest); default 15, with a target of at least 10 when data allows.
+    required: false
+    default: "15"
   hn-limit:
     description: Maximum number of Hacker News stories.
     required: false
@@ -55,6 +59,7 @@ runs:
           --raw-out "${{ inputs.raw-out }}" \
           --ph-limit "${{ inputs.ph-limit }}" \
           --gh-limit "${{ inputs.gh-limit }}" \
+          --gh-board-limit "${{ inputs.gh-board-limit }}" \
           --hn-limit "${{ inputs.hn-limit }}" \
           --hf-limit "${{ inputs.hf-limit }}" \
           --paper-limit "${{ inputs.paper-limit }}" \
