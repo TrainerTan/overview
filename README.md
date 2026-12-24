@@ -79,12 +79,12 @@ node scripts/curate-with-copilot.mjs --raw raw.json  # 本地已登录 copilot C
 - 滚动保留：默认只保留最近 30 天日报；每次采集后 `build-trends-index.mjs` 会删除超出窗口的 `digests/YYYY-MM-DD.md`，热点页也只呈现窗口内的数据。索引与热点数据由采集脚本自动重建
 - 数据源（以 AI 为主）：
   - Product Hunt Atom Feed（新产品）
-  - GitHub Trending（daily，热门开源仓库）
+  - GitHub Trending（daily；较上一份日报新增上榜优先，按今日新增 Stars 增长快降序，取前 10；新增不足 10 个时用增长最快的在榜项目补足）
   - Hacker News 官方 API（热门讨论）
   - Hugging Face Models API（`trendingScore` 热门模型）
   - Hugging Face Daily Papers API（每日论文与 upvotes）
   - TechCrunch AI RSS（AI 行业新闻）
-- 内容：Copilot 梳理（今日主线、精选推荐、编辑观察）、今日速览、Product Hunt 热门产品、GitHub Trending 热门仓库（含语言分布）、Hacker News 热门讨论、Hugging Face 热门模型、Hugging Face 每日论文、TechCrunch AI 新闻
+- 内容：Copilot 梳理（今日主线、精选推荐、编辑观察）、今日速览、Product Hunt 热门产品、GitHub Trending 热门仓库（含新增/在榜状态、收集策略、语言分布）、Hacker News 热门讨论、Hugging Face 热门模型、Hugging Face 每日论文、TechCrunch AI 新闻
 - **Copilot 梳理**：workflow 安装 `@github/copilot` 并用内置 `GITHUB_TOKEN`（权限 `copilot-requests: write`）调用 Copilot CLI；模型不授予任何工具权限，只根据采集到的 JSON 生成 Markdown 章节，再插入确定性榜单之前。费用计入仓库所有者的 Copilot 席位
 - 降级策略：Copilot CLI 未授权、调用失败或输出不符合格式时，自动保留模板日报并输出 warning，不会让 workflow 失败；单个数据源失败时在日报中标记 ⚠️，全部失败才让任务失败
 - 每天生成后通过 `gh workflow run deploy-pages.yml` 触发 Pages 部署（`GITHUB_TOKEN` 推送的提交不会自动触发其他 workflow）

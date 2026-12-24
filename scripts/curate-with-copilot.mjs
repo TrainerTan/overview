@@ -69,6 +69,7 @@ function buildPayload(raw) {
     date: raw.date,
     generatedAt: raw.generatedAt,
     status: raw.status,
+    githubStrategy: raw.githubStrategy || undefined,
     producthunt: pick(data.ph, (item) => ({
       title: item.title,
       tagline: truncate(item.tagline, 120),
@@ -81,6 +82,9 @@ function buildPayload(raw) {
       language: item.language,
       stars: item.stars,
       starsToday: item.starsToday,
+      isNew: Boolean(item.isNew),
+      status: item.isNew ? "新增" : "在榜",
+      trendingRank: item.trendingRank,
       url: item.url
     }), 12),
     hacker_news: pick(data.hn, (item) => ({
@@ -137,6 +141,7 @@ function buildPrompt(raw) {
     "要求：",
     "- 只能使用给定数据，禁止编造数据中不存在的产品、仓库、数字或事实；引用数字时须与数据一致。",
     "- 如果某个来源的 status 为 false（抓取失败），请在开头明确说明该来源缺失。",
+    "- GitHub Trending 榜单已按「新增优先、今日新增 Stars 增长快、前 10」策略筛选，isNew=true 表示较上一份日报新增上榜，可在推荐理由中体现「新增」或增长表现。",
     "- 语言简洁、有信息密度，总字数控制在 500-800 字。",
     "- 不要重复列出完整榜单表格（正文下方已有完整榜单）。",
     "- 不要调用任何工具，直接根据下面的数据作答。",

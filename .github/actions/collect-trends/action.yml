@@ -15,7 +15,7 @@ inputs:
     required: false
     default: "10"
   gh-limit:
-    description: Maximum number of GitHub Trending repositories.
+    description: Maximum number of GitHub Trending repositories selected after the new-first, fastest-growing ranking.
     required: false
     default: "10"
   hn-limit:

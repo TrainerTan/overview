@@ -10,8 +10,9 @@
  *                                   [--hf-limit 8] [--paper-limit 6] [--news-limit 8]
  *                                   [--raw-out <path>]
  *
- * Sources: Product Hunt, GitHub Trending, Hacker News, Hugging Face trending
- * models, Hugging Face daily papers and TechCrunch AI news.
+ * Sources: Product Hunt, GitHub Trending (new entries first, fastest-growing,
+ * top 10), Hacker News, Hugging Face trending models, Hugging Face daily papers
+ * and TechCrunch AI news.
  * --raw-out writes the collected raw items as JSON, which can be passed to
  * scripts/curate-with-copilot.mjs for AI curation.
  *
@@ -21,7 +22,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildTrendsIndex } from "./build-trends-index.mjs";
+import { buildTrendsIndex, parseDigestItems } from "./build-trends-index.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -213,12 +214,64 @@ function parseGithubTrending(html) {
       language,
       stars: toInt(starMatch ? starMatch[1] : "0"),
       forks: toInt(forkMatch ? forkMatch[1] : "0"),
-      starsToday
+      starsToday,
+      trendingRank: items.length + 1
     });
-    if (items.length >= limits.gh) break;
   }
 
   return items;
+}
+
+/**
+ * Pick GitHub Trending projects with the "新增 / 增长快 / 前 10" strategy:
+ *   1. projects newly listed versus the previous digest come first;
+ *   2. within each group, higher stars gained today ranks first;
+ *   3. keep at most `limit` projects; when fewer than `limit` are new,
+ *      the fastest-growing returning projects fill the remaining slots.
+ * The selected projects are returned in growth order (stars gained today).
+ */
+function selectGithubTrending(items, previousRepos = new Set(), limit = 10) {
+  const seen = previousRepos instanceof Set ? previousRepos : new Set(previousRepos || []);
+  const enriched = items.map((item, index) => ({
+    ...item,
+    trendingRank: Number.isInteger(item.trendingRank) ? item.trendingRank : index + 1,
+    isNew: !seen.has(String(item.repo || "").toLowerCase())
+  }));
+  const byGrowth = (a, b) =>
+    b.starsToday - a.starsToday ||
+    b.stars - a.stars ||
+    a.trendingRank - b.trendingRank;
+  const fresh = enriched.filter((item) => item.isNew).sort(byGrowth);
+  const returning = enriched.filter((item) => !item.isNew).sort(byGrowth);
+  return [...fresh, ...returning].slice(0, Math.max(0, limit)).sort(byGrowth);
+}
+
+/** Load GitHub repos from the latest earlier digest that has a GitHub section. */
+function loadPreviousGithubDigest(digestsDir, today) {
+  if (!fs.existsSync(digestsDir)) return { date: "", repos: new Set() };
+  const files = fs
+    .readdirSync(digestsDir)
+    .filter((name) => /^\d{4}-\d{2}-\d{2}\.md$/.test(name))
+    .filter((name) => name.slice(0, 10) < today)
+    .sort()
+    .reverse();
+
+  for (const name of files) {
+    try {
+      const date = name.slice(0, 10);
+      const markdown = fs.readFileSync(path.join(digestsDir, name), "utf8");
+      const repos = new Set(
+        parseDigestItems(date, markdown)
+          .filter((item) => item.source === "github")
+          .map((item) => String(item.title || "").trim().toLowerCase())
+          .filter(Boolean)
+      );
+      if (repos.size) return { date, repos };
+    } catch {
+      /* try the next earlier digest */
+    }
+  }
+  return { date: "", repos: new Set() };
 }
 
 /* ---------- Hacker News ---------- */
@@ -343,7 +396,13 @@ function parseNewsRss(xml) {
   return items;
 }
 
-export { parseHuggingFaceModels, parseHuggingFacePapers, parseNewsRss };
+export {
+  parseGithubTrending,
+  selectGithubTrending,
+  parseHuggingFaceModels,
+  parseHuggingFacePapers,
+  parseNewsRss
+};
 
 /* ---------- formatting ---------- */
 
@@ -363,7 +422,7 @@ function sourceLabel(ok) {
   return ok ? "✅" : "⚠️ 抓取失败";
 }
 
-function buildDigest({ date, generatedAt, data, status }) {
+function buildDigest({ date, generatedAt, data, status, githubMeta }) {
   const { ph, gh, hn, hf, papers, news } = data;
   const lines = [];
 
@@ -397,8 +456,9 @@ function buildDigest({ date, generatedAt, data, status }) {
   if (gh.length) {
     const top = gh[0];
     const dist = languageDistribution(gh);
+    const ghNewCount = gh.filter((item) => item.isNew).length;
     lines.push(
-      `- **GitHub Trending**：${mdLink(top.repo, top.url)} 以今日 +${top.starsToday.toLocaleString("en-US")} stars 登顶${dist ? `；语言分布：${dist}` : ""}`
+      `- **GitHub Trending**：${mdLink(top.repo, top.url)} 以今日 +${top.starsToday.toLocaleString("en-US")} stars 增速领跑${ghNewCount ? `（新增上榜 ${ghNewCount} 个）` : ""}${dist ? `；语言分布：${dist}` : ""}`
     );
   } else {
     lines.push("- **GitHub Trending**：今日数据抓取失败，请稍后重试。");
@@ -455,13 +515,28 @@ function buildDigest({ date, generatedAt, data, status }) {
   lines.push("## GitHub Trending · 今日热门仓库");
   lines.push("");
   if (gh.length) {
-    lines.push("| # | 仓库 | 语言 | 总 Stars | 今日新增 | 简介 |");
-    lines.push("| ---: | --- | --- | ---: | ---: | --- |");
+    const newCount = gh.filter((item) => item.isNew).length;
+    lines.push("| # | 仓库 | 状态 | 语言 | 总 Stars | 今日新增 | 简介 |");
+    lines.push("| ---: | --- | --- | --- | ---: | ---: | --- |");
     gh.forEach((item, index) => {
       lines.push(
-        `| ${index + 1} | ${mdLink(item.repo, item.url)} | ${esc(item.language)} | ${item.stars.toLocaleString("en-US")} | +${item.starsToday.toLocaleString("en-US")} | ${esc(item.description)} |`
+        `| ${index + 1} | ${mdLink(item.repo, item.url)} | ${item.isNew ? "新增" : "在榜"} | ${esc(item.language)} | ${item.stars.toLocaleString("en-US")} | +${item.starsToday.toLocaleString("en-US")} | ${esc(item.description)} |`
       );
     });
+    lines.push("");
+    const strategy = [];
+    strategy.push(
+      githubMeta && githubMeta.previousDate
+        ? `对比上一份日报（${githubMeta.previousDate}）`
+        : "未找到上一份日报，按首次记录处理"
+    );
+    if (githubMeta && githubMeta.candidateCount) strategy.push(`候选 ${githubMeta.candidateCount} 个`);
+    strategy.push("新增优先");
+    strategy.push("按今日新增 Stars 降序（增长快）");
+    strategy.push(`取前 ${(githubMeta && githubMeta.limit) || gh.length}`);
+    lines.push(
+      `**收集策略**：${strategy.join("；")}。本日新增 ${newCount} 个、在榜 ${gh.length - newCount} 个。`
+    );
     lines.push("");
     lines.push(`**语言分布**：${languageDistribution(gh)}`);
   } else {
@@ -562,11 +637,28 @@ async function main() {
   const keys = SOURCES.map((source) => source.key);
   const data = Object.fromEntries(keys.map((key) => [key, []]));
   const status = Object.fromEntries(keys.map((key) => [key, false]));
+  const previousGithub = loadPreviousGithubDigest(outDir, today);
+  let githubMeta = null;
 
   results.forEach((result, index) => {
     const key = keys[index];
     const label = SOURCES[index].label;
-    if (result.status === "fulfilled" && result.value.length) {
+    if (result.status === "fulfilled" && result.value.length && key === "gh") {
+      const candidates = result.value;
+      const selected = selectGithubTrending(candidates, previousGithub.repos, limits.gh);
+      data[key] = selected;
+      status[key] = selected.length > 0;
+      githubMeta = {
+        comparedWith: previousGithub.date || null,
+        previousDate: previousGithub.date || "",
+        candidateCount: candidates.length,
+        limit: limits.gh,
+        newCount: selected.filter((item) => item.isNew).length
+      };
+      console.log(
+        `${label}: ${selected.length} items (${githubMeta.newCount} new / ${candidates.length} candidates${previousGithub.date ? ` vs ${previousGithub.date}` : ""})`
+      );
+    } else if (result.status === "fulfilled" && result.value.length) {
       data[key] = result.value;
       status[key] = true;
       console.log(`${label}: ${result.value.length} items`);
@@ -576,7 +668,7 @@ async function main() {
     }
   });
 
-  const markdown = buildDigest({ date: today, generatedAt, data, status });
+  const markdown = buildDigest({ date: today, generatedAt, data, status, githubMeta });
   const outFile = path.join(outDir, `${today}.md`);
   fs.writeFileSync(outFile, markdown, "utf8");
   console.log(`written: ${path.relative(root, outFile)}`);
@@ -591,7 +683,7 @@ async function main() {
   if (rawOut) {
     const rawPath = path.resolve(root, rawOut);
     fs.mkdirSync(path.dirname(rawPath), { recursive: true });
-    const raw = { date: today, generatedAt, limits, status, data };
+    const raw = { date: today, generatedAt, limits, status, githubStrategy: githubMeta, data };
     fs.writeFileSync(rawPath, `${JSON.stringify(raw, null, 2)}\n`, "utf8");
     console.log(`written: ${rawPath}`);
   }

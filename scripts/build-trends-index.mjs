@@ -203,17 +203,23 @@ function parseProductHuntRow(cells) {
 
 function parseGithubRow(cells) {
   const link = extractLink(cells[1] || "");
-  const language = cleanCell(cells[2]);
-  const total = cleanCell(cells[3]);
-  const todayStars = cleanCell(cells[4]);
+  // New format adds a 状态 column after 仓库; older digests keep the 6-column layout.
+  const hasStatus = cells.length >= 7;
+  const status = hasStatus ? cleanCell(cells[2]) : "";
+  const language = cleanCell(cells[hasStatus ? 3 : 2]);
+  const total = cleanCell(cells[hasStatus ? 4 : 3]);
+  const todayStars = cleanCell(cells[hasStatus ? 5 : 4]).replace(/^\+/, "");
+  const summary = cleanCell(cells[hasStatus ? 6 : 5]);
   const metaParts = [];
+  if (status === "新增") metaParts.push("新增上榜");
+  else if (status === "在榜") metaParts.push("在榜");
   if (language) metaParts.push(language);
   if (todayStars) metaParts.push(`今日 +${todayStars} stars`);
   if (total) metaParts.push(`总计 ${total} stars`);
   return {
     title: link.text,
     url: link.url,
-    summary: cleanCell(cells[5]),
+    summary,
     meta: metaParts.join(" · ")
   };
 }
