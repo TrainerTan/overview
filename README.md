@@ -6,7 +6,8 @@
 
 - 站点目录：搜索（快捷键 `/`）、分类筛选、卡片网格，支持「即将上线」状态
 - 热点追踪页（`trends.html`）：从 `digests/` 自动汇总热点，按分类与关键词标签打标，以表格紧凑展示并支持搜索 / 分类 / 标签 / 日期筛选；按日期分组折叠，默认展开当天（最新一天），滚动保留最近 30 天
-- 数据与页面分离：所有站点集中配置在 `sites.js`，新增站点无需改动 HTML
+- 技能仓库页（`skills.html`）：展示 `TrainerTan/jasper-skills` 仓库中的 AI Agent Skills，按分类给出类别介绍，并展示单个技能的用途、依赖、触发示例与安装步骤；首页顶部导航与卡片均提供入口并显示技能数量
+- 数据与页面分离：所有站点集中配置在 `sites.js`，技能数据配置在 `skills-data.js`，新增站点 / 技能无需改动 HTML
 - 极简浅色设计（Vercel / Stripe 风格），支持深色模式与系统主题跟随
 - 响应式布局，桌面 / 平板 / 手机均适配，尊重 `prefers-reduced-motion`
 - 语义化 HTML、无障碍跳转链接与键盘焦点样式
@@ -130,9 +131,12 @@ overview/
 │   └── YYYY-MM-DD.md                      # 每日趋势日报（仅保留最近 30 天）
 ├── index.html          # 首页页面结构
 ├── trends.html         # 热点追踪页
+├── skills.html         # 技能仓库介绍页
 ├── styles.css          # 设计变量与所有样式
 ├── app.js              # 首页主题切换、目录渲染、搜索与筛选
 ├── trends.js           # 热点追踪页筛选与渲染
+├── skills-data.js      # 技能仓库分类与技能数据（新增技能编辑这里）
+├── skills.js           # 技能仓库页筛选、分类介绍与技能卡片渲染
 ├── sites.js            # 站点与分类配置（日常编辑这里）
 ├── llms.txt            # 面向 LLM 的站点说明与入口索引
 ├── assets/favicon.svg  # 站点图标

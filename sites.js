@@ -57,6 +57,14 @@ window.SITE_HUB = {
       icon: "🔥"
     },
     {
+      title: "技能仓库",
+      url: "https://trainertan.github.io/overview/skills.html",
+      description: "jasper 的实用 AI Agent Skills 合集，按分类介绍每个技能的用途、依赖与使用方式。",
+      category: "project",
+      tags: ["Agent Skills", "AI", "OpenCode"],
+      icon: "🧩"
+    },
+    {
       title: "写作与笔记",
       url: "",
       description: "技术总结、读书笔记和一些没来得及分类的想法。",

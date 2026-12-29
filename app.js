@@ -85,6 +85,11 @@
   const usedCategories = new Set(sites.map(function (s) { return s.category; }));
   setText("stat-categories", String(realCategories.filter(function (c) { return usedCategories.has(c.id); }).length || realCategories.length));
 
+  const skillHub = window.SKILLS_HUB && typeof window.SKILLS_HUB === "object" ? window.SKILLS_HUB : {};
+  const skillTotal = Array.isArray(skillHub.skills) ? skillHub.skills.length : 0;
+  setText("nav-skill-count", String(skillTotal));
+  setText("hero-skill-count", String(skillTotal));
+
   if (profile.github) {
     const gh = safeUrl(profile.github);
     if (gh) {

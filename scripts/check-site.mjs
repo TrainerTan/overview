@@ -45,9 +45,12 @@ function exists(rel) {
 const requiredFiles = [
   "index.html",
   "trends.html",
+  "skills.html",
   "styles.css",
   "app.js",
   "trends.js",
+  "skills-data.js",
+  "skills.js",
   "sites.js",
   "llms.txt",
   "README.md",
@@ -62,7 +65,7 @@ for (const file of requiredFiles) {
 /* ---------- 2. scripts & config schema ---------- */
 let config = null;
 try {
-  for (const script of ["sites.js", "app.js", "trends.js"]) {
+  for (const script of ["sites.js", "app.js", "trends.js", "skills-data.js", "skills.js"]) {
     new vm.Script(read(script), { filename: script });
     check(`syntax: ${script}`, true);
   }
@@ -70,6 +73,29 @@ try {
   vm.runInNewContext(read("sites.js"), sandbox, { filename: "sites.js", timeout: 2000 });
   config = sandbox.window.SITE_HUB;
   check("config: window.SITE_HUB is defined", Boolean(config && typeof config === "object"));
+
+  const skillSandbox = { window: {} };
+  vm.runInNewContext(read("skills-data.js"), skillSandbox, { filename: "skills-data.js", timeout: 2000 });
+  const skillHub = skillSandbox.window.SKILLS_HUB;
+  const skillCategories = skillHub && Array.isArray(skillHub.categories) ? skillHub.categories : [];
+  const skillItems = skillHub && Array.isArray(skillHub.skills) ? skillHub.skills : [];
+  const skillCatIds = new Set(skillCategories.map((c) => c.id));
+  const skillProblems = [];
+  skillItems.forEach((skill, index) => {
+    const label = skill.name || `#${index}`;
+    if (!skill.name) skillProblems.push(`${label}: missing name`);
+    if (!skill.title) skillProblems.push(`${label}: missing title`);
+    if (!skill.summary) skillProblems.push(`${label}: missing summary`);
+    if (!skillCatIds.has(skill.category)) skillProblems.push(`${label}: unknown category "${skill.category}"`);
+    if (!/^https?:\/\//i.test(skill.url || "")) skillProblems.push(`${label}: url must start with http(s)://`);
+  });
+  check(
+    "skills: window.SKILLS_HUB schema is valid",
+    Boolean(skillHub && typeof skillHub === "object") &&
+      skillCategories.every((c) => c && c.id && c.label && c.description) &&
+      skillProblems.length === 0,
+    `${skillItems.length} skills, ${skillCategories.length} categories${skillProblems.length ? `; ${skillProblems.join("; ")}` : ""}`
+  );
 } catch (error) {
   check("sites.js loads without errors", false, error.message);
 }
@@ -196,6 +222,42 @@ if (config && typeof config === "object") {
     check(
       "trends html: loads hotspot data and links to digest library",
       html.includes("digests/trends-data.js") && html.includes("digests/README.md")
+    );
+  }
+
+  if (exists("skills.html")) {
+    const html = read("skills.html");
+    const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || "";
+    check("skills html: <title> is present", Boolean(title.trim()), JSON.stringify(title));
+    check("skills html: <title> mentions 技能仓库", title.includes("技能仓库"));
+
+    const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+    const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
+    check("skills html: ids are unique", duplicates.length === 0, [...new Set(duplicates)].join(", "));
+
+    const anchors = [...html.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
+    const missingAnchors = [...new Set(anchors.filter((a) => a && !ids.includes(a)))];
+    check("skills html: in-page anchors resolve", missingAnchors.length === 0, missingAnchors.join(", "));
+
+    const localAssets = [
+      ...new Set(
+        [...html.matchAll(/(?:href|src)="([^"]+)"/g)]
+          .map((m) => m[1])
+          .filter((url) => !/^(?:https?:)?\/\//i.test(url))
+          .filter((url) => !/^(?:#|mailto:|tel:|data:|javascript:)/i.test(url))
+          .map((url) => url.split(/[?#]/)[0])
+          .filter(Boolean)
+      )
+    ];
+    const missingAssets = localAssets.filter((asset) => !exists(asset));
+    check(
+      "skills html: local assets exist",
+      missingAssets.length === 0,
+      missingAssets.length ? missingAssets.join(", ") : `${localAssets.length} references`
+    );
+    check(
+      "skills html: loads skills scripts and repo link",
+      html.includes("skills-data.js") && html.includes("skills.js") && html.includes("github.com/TrainerTan/jasper-skills")
     );
   }
 
