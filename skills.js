@@ -79,7 +79,6 @@
   /* ---------------- Profile & repo ---------------- */
   setText("brand-name", profile.name);
   setText("footer-name", profile.name);
-  if (repo.intro) setText("hero-desc", repo.intro);
   setHref("repo-link", repo.url || "https://github.com/TrainerTan/jasper-skills");
   setHref("readme-link", repo.readme || "https://github.com/TrainerTan/jasper-skills#readme");
   setHref("header-github", repo.url || "https://github.com/TrainerTan/jasper-skills");
@@ -149,18 +148,22 @@
     categoryGrid.innerHTML = categories.map(function (cat, index) {
       const count = skillsIn(cat.id).length;
       const active = cat.id === activeCategory;
+      const action = active && activeCategory !== "all"
+        ? "正在查看该分类"
+        : count ? "查看技能" : "筹备中";
       return (
         '<button type="button" class="card category-card' + (active ? " is-active" : "") + '"' +
-        ' data-category="' + escapeHtml(cat.id) + '" aria-pressed="' + active + '"' +
-        ' style="--i:' + index + '">' +
+        ' data-category="' + escapeHtml(cat.id) + '" data-cat="' + escapeHtml(cat.id) + '"' +
+        ' aria-pressed="' + active + '" style="--i:' + index + '">' +
           '<span class="category-card-top">' +
-            '<span class="site-icon" aria-hidden="true">' + escapeHtml(cat.icon || "◆") + "</span>" +
-            '<span class="cat-badge" data-cat="' + escapeHtml(cat.id) + '">' + count + " 个技能</span>" +
+            '<span class="category-icon" aria-hidden="true">' + escapeHtml(cat.icon || "◆") + "</span>" +
+            '<span class="category-count">' + count + " 个技能</span>" +
           "</span>" +
           "<h3>" + escapeHtml(cat.label) + "</h3>" +
           "<p>" + escapeHtml(cat.description || "") + "</p>" +
           '<span class="category-card-action">' +
-            (active && activeCategory !== "all" ? "正在查看该分类" : count ? "查看该分类技能 →" : "该分类筹备中") +
+            "<span>" + action + "</span>" +
+            '<span class="category-arrow" aria-hidden="true">→</span>' +
           "</span>" +
         "</button>"
       );
@@ -182,7 +185,9 @@
     const summary = escapeHtml(skill.summary || skill.description || "");
     const description = escapeHtml(skill.description || "");
     const icon = escapeHtml(skill.icon || "🧩");
-    const version = skill.version ? '<span class="site-badge">v' + escapeHtml(skill.version) + "</span>" : "";
+    const category = categoryMap.get(skill.category);
+    const categoryLabel = category ? escapeHtml(category.label) : "";
+    const version = skill.version ? '<span class="skill-version">v' + escapeHtml(skill.version) + "</span>" : "";
     const url = safeUrl(skill.url);
     const skillFile = safeUrl(skill.skillFile);
     const highlights = Array.isArray(skill.highlights) ? skill.highlights : [];
@@ -201,64 +206,75 @@
       : "";
 
     const metaRows = [];
+    if (categoryLabel) {
+      metaRows.push(
+        '<div class="skill-meta-row"><dt>分类</dt><dd><span class="cat-badge" data-cat="' +
+        escapeHtml(skill.category) + '">' + categoryLabel + "</span></dd></div>"
+      );
+    }
     if (deps.length) {
       metaRows.push(
-        '<div class="skill-meta-row"><span class="skill-meta-label">运行时依赖</span>' +
-        '<span class="skill-meta-value">' + deps.map(function (dep) {
-          return '<span class="tag">' + escapeHtml(dep) + "</span>";
-        }).join("") + "</span></div>"
+        '<div class="skill-meta-row"><dt>运行时依赖</dt><dd>' + deps.map(function (dep) {
+          return '<span class="dep-chip">' + escapeHtml(dep) + "</span>";
+        }).join("") + "</dd></div>"
       );
     }
     if (triggers.length) {
       metaRows.push(
-        '<div class="skill-meta-row"><span class="skill-meta-label">触发示例</span>' +
-        '<span class="skill-meta-value">' + triggers.map(function (t) {
-          return '<code class="skill-trigger">' + escapeHtml(t) + "</code>";
-        }).join("") + "</span></div>"
+        '<div class="skill-meta-row"><dt>触发示例</dt><dd class="skill-trigger-list">' + triggers.map(function (t) {
+          return '<span class="skill-trigger">“' + escapeHtml(t) + '”</span>';
+        }).join("") + "</dd></div>"
       );
     }
     if (outputs.length) {
       metaRows.push(
-        '<div class="skill-meta-row"><span class="skill-meta-label">主要产物</span>' +
-        '<span class="skill-meta-value">' + outputs.map(function (o) {
+        '<div class="skill-meta-row"><dt>主要产物</dt><dd>' + outputs.map(function (o) {
           return '<span class="tag">' + escapeHtml(o) + "</span>";
-        }).join("") + "</span></div>"
+        }).join("") + "</dd></div>"
       );
     }
     if (skill.notFor) {
       metaRows.push(
-        '<div class="skill-meta-row"><span class="skill-meta-label">不适用</span>' +
-        '<span class="skill-meta-value skill-meta-text">' + escapeHtml(skill.notFor) + "</span></div>"
+        '<div class="skill-meta-row"><dt>不适用</dt><dd class="skill-meta-text">' + escapeHtml(skill.notFor) + "</dd></div>"
       );
     }
 
     const cardTop =
       '<div class="skill-card-head">' +
-        '<span class="site-icon" aria-hidden="true">' + icon + "</span>" +
+        '<span class="skill-icon" aria-hidden="true">' + icon + "</span>" +
         '<span class="skill-card-heading">' +
+          '<span class="skill-title-row">' +
+            "<h4>" + title + "</h4>" +
+            version +
+          "</span>" +
           '<span class="skill-id">' + name + "</span>" +
-          "<h4>" + title + "</h4>" +
         "</span>" +
-        '<span class="skill-card-badges">' + version +
+        '<span class="skill-card-badges">' +
           (url ? '<a class="skill-arrow" href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer" aria-label="查看 ' + name + ' 源码目录">↗</a>' : "") +
         "</span>" +
       "</div>";
 
-    const cardBody =
-      '<p class="skill-summary">' + summary + "</p>" +
-      (description && description !== summary ? '<p class="skill-desc">' + description + "</p>" : "") +
-      highlightsHtml +
-      '<div class="skill-meta">' + metaRows.join("") + "</div>" +
-      pillList(tags, "tag-row") +
-      '<div class="skill-links">' +
-        (url ? '<a class="skill-link" href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">查看源码目录 →</a>' : "") +
-        (skillFile ? '<a class="skill-link" href="' + escapeHtml(skillFile) + '" target="_blank" rel="noopener noreferrer">阅读 SKILL.md →</a>' : "") +
+    const mainCol =
+      '<div class="skill-main">' +
+        '<p class="skill-summary">' + summary + "</p>" +
+        (description && description !== summary ? '<p class="skill-desc">' + description + "</p>" : "") +
+        highlightsHtml +
+        pillList(tags, "tag-row") +
       "</div>";
 
+    const sideCol =
+      '<aside class="skill-side">' +
+        '<dl class="skill-meta">' + metaRows.join("") + "</dl>" +
+        '<div class="skill-links">' +
+          (url ? '<a class="skill-link skill-link-primary" href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">查看源码目录 <span aria-hidden="true">→</span></a>' : "") +
+          (skillFile ? '<a class="skill-link" href="' + escapeHtml(skillFile) + '" target="_blank" rel="noopener noreferrer">阅读 SKILL.md</a>' : "") +
+        "</div>" +
+      "</aside>";
+
     return (
-      '<article class="card skill-card" style="--i:' + index + '">' +
+      '<article class="card skill-card" data-cat="' + escapeHtml(skill.category) + '" style="--i:' + index + '">' +
         cardTop +
-        '<div class="skill-card-body">' + cardBody + "</div>" +
+        '<div class="skill-card-body">' + mainCol + sideCol + "</div>" +
       "</article>"
     );
   }
@@ -266,7 +282,8 @@
   function renderSkills() {
     if (!skillList) return;
     const visibleCategories = categories.filter(function (cat) {
-      return activeCategory === "all" || cat.id === activeCategory;
+      if (activeCategory === "all") return skillsIn(cat.id).length > 0;
+      return cat.id === activeCategory;
     });
     let totalVisible = 0;
 
@@ -308,6 +325,52 @@
     renderSkills();
     syncUrl();
   }
+
+  /* ---------------- Copy code buttons ---------------- */
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      try {
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(area);
+        if (ok) resolve();
+        else reject(new Error("copy failed"));
+      } catch (error) {
+        reject(error);
+      }
+    });
+  }
+
+  document.addEventListener("click", function (event) {
+    const btn = event.target.closest(".copy-btn");
+    if (!btn) return;
+    const text = btn.getAttribute("data-copy") || "";
+    if (!text) return;
+    copyText(text).then(function () {
+      const original = btn.getAttribute("data-label") || btn.textContent;
+      btn.setAttribute("data-label", original);
+      btn.textContent = "已复制";
+      btn.classList.add("is-copied");
+      window.setTimeout(function () {
+        btn.textContent = original;
+        btn.classList.remove("is-copied");
+      }, 1600);
+    }).catch(function () {
+      btn.textContent = "复制失败";
+      window.setTimeout(function () {
+        btn.textContent = "复制";
+      }, 1600);
+    });
+  });
 
   function setCategory(id) {
     activeCategory = id && (id === "all" || categoryMap.has(id)) ? id : "all";

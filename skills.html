@@ -21,7 +21,7 @@
   <script src="skills-data.js" defer></script>
   <script src="skills.js" defer></script>
 </head>
-<body>
+<body class="skills-page">
   <a class="skip-link" href="#main">跳到主要内容</a>
 
   <!-- 顶部导航 -->
@@ -49,7 +49,7 @@
       <div class="header-actions">
         <a class="icon-link" id="header-github" href="https://github.com/TrainerTan/jasper-skills" target="_blank" rel="noopener noreferrer" aria-label="技能仓库 GitHub">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.93.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C18.35.5 12 .5 12 .5Z" />
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.93.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
           </svg>
         </a>
         <button class="icon-link theme-toggle" type="button" aria-label="切换深色模式" title="切换主题">
@@ -68,62 +68,74 @@
   <main id="main">
     <!-- Hero -->
     <section class="hero skills-hero" aria-labelledby="hero-title">
+      <div class="skills-hero-bg" aria-hidden="true">
+        <span class="skills-orb skills-orb-a"></span>
+        <span class="skills-orb skills-orb-b"></span>
+      </div>
       <div class="container hero-inner">
-        <div class="eyebrow reveal">
+        <div class="eyebrow skills-eyebrow reveal">
           <span class="status-dot" aria-hidden="true"></span>
-          <span>SKILL LIBRARY · Agent Skills</span>
+          <span>SKILL LIBRARY</span>
+          <span class="eyebrow-sep" aria-hidden="true"></span>
+          <span>Agent Skills</span>
         </div>
 
-        <h1 id="hero-title" class="hero-title reveal" data-delay="1">技能仓库<span class="accent">.</span></h1>
+        <h1 id="hero-title" class="hero-title skills-title reveal" data-delay="1">技能仓库<span class="accent">.</span></h1>
         <p class="hero-subtitle reveal" data-delay="2">jasper 的实用 AI Agent Skills 合集</p>
         <p class="hero-desc reveal" data-delay="2" id="hero-desc">
           遵循 SKILL.md 规范，适用于 OpenCode、Claude Code 等支持 skills 的 Agent。
           这里按类别整理每个技能的用途、依赖与使用方式。
         </p>
 
+        <div class="hero-actions reveal" data-delay="3">
+          <a class="btn btn-primary" id="repo-link" href="https://github.com/TrainerTan/jasper-skills" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.93.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" /></svg>
+            打开 GitHub 仓库
+          </a>
+          <a class="btn btn-secondary" href="#categories">浏览技能</a>
+          <a class="btn btn-secondary" href="#install">安装与使用</a>
+        </div>
+
         <div class="hero-stats skills-stats reveal" data-delay="3" aria-label="技能统计">
-          <div class="hero-stat">
+          <div class="hero-stat skills-stat">
             <strong id="stat-skills">—</strong>
             <span>收录技能</span>
           </div>
           <span class="stat-sep" aria-hidden="true"></span>
-          <div class="hero-stat">
+          <div class="hero-stat skills-stat">
             <strong id="stat-categories">—</strong>
             <span>技能分类</span>
           </div>
           <span class="stat-sep" aria-hidden="true"></span>
-          <div class="hero-stat">
+          <div class="hero-stat skills-stat">
             <strong>SKILL.md</strong>
             <span>遵循规范</span>
           </div>
           <span class="stat-sep" aria-hidden="true"></span>
-          <div class="hero-stat">
+          <div class="hero-stat skills-stat">
             <strong>Git Pull</strong>
             <span>更新方式</span>
           </div>
         </div>
 
-        <div class="hero-actions reveal" data-delay="3">
-          <a class="btn btn-primary" id="repo-link" href="https://github.com/TrainerTan/jasper-skills" target="_blank" rel="noopener noreferrer">
-            打开 GitHub 仓库
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
-          </a>
-          <a class="btn btn-secondary" href="#install">安装与使用</a>
-          <a class="btn btn-secondary" href="index.html">返回首页</a>
-        </div>
+        <ul class="skills-trust reveal" data-delay="3" aria-label="特性">
+          <li>独立技能目录，即拷即用</li>
+          <li>兼容 OpenCode / Claude Code</li>
+          <li>附安装说明与依赖检查</li>
+        </ul>
       </div>
     </section>
 
     <!-- 分类介绍 -->
     <section class="section section-alt skills-section" id="categories" aria-labelledby="categories-title">
       <div class="container">
-        <div class="section-head reveal">
+        <div class="section-head skills-section-head reveal">
           <span class="section-kicker">01 / CATEGORIES</span>
-          <h2 id="categories-title">技能分类</h2>
-          <p>按用途划分技能，先从类别了解每个方向能做什么，再查看具体技能。</p>
+          <h2 id="categories-title">按场景分类</h2>
+          <p>按用途划分技能，先了解每个方向能做什么，再查看具体技能与使用方式。</p>
         </div>
 
-        <div class="filter-bar reveal" id="category-filter" role="group" aria-label="按分类筛选"></div>
+        <div class="filter-bar skills-filter-bar reveal" id="category-filter" role="group" aria-label="按分类筛选"></div>
         <div class="category-grid" id="category-grid"></div>
       </div>
     </section>
@@ -160,50 +172,80 @@
     <!-- 安装与使用 -->
     <section class="section section-alt skills-section" id="install" aria-labelledby="install-title">
       <div class="container">
-        <div class="section-head reveal">
+        <div class="section-head skills-section-head reveal">
           <span class="section-kicker">03 / INSTALL</span>
           <h2 id="install-title">安装与使用</h2>
           <p>每个技能是独立目录，核心说明为目录下的 <code>SKILL.md</code>，复制到 Agent 的 skills 目录即可生效。</p>
         </div>
 
         <div class="install-grid">
-          <div class="card prose-card install-card reveal">
-            <span class="install-step">STEP 1</span>
-            <h3>获取仓库</h3>
-            <div class="code-hint"><code>git clone https://github.com/TrainerTan/jasper-skills.git</code></div>
+          <ol class="install-steps">
+            <li class="card install-step-card reveal">
+              <span class="install-num" aria-hidden="true">1</span>
+              <div class="install-step-body">
+                <h3>获取仓库</h3>
+                <p>克隆技能仓库到本地，后续更新只需 <code>git pull</code>。</p>
+                <div class="code-block">
+                  <span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <code>git clone https://github.com/TrainerTan/jasper-skills.git</code>
+                  <button class="copy-btn" type="button" data-copy="git clone https://github.com/TrainerTan/jasper-skills.git">复制</button>
+                </div>
+              </div>
+            </li>
 
-            <span class="install-step">STEP 2</span>
-            <h3>复制到 skills 目录</h3>
-            <p>OpenCode 全局目录为 <code>~/.config/opencode/skills/</code>；Claude Code 使用 <code>~/.claude/skills/</code>。</p>
-            <div class="code-hint"><code>cp -R jasper-skills/commit-date-review ~/.config/opencode/skills/</code></div>
+            <li class="card install-step-card reveal" data-delay="1">
+              <span class="install-num" aria-hidden="true">2</span>
+              <div class="install-step-body">
+                <h3>复制到 skills 目录</h3>
+                <p>OpenCode 全局目录为 <code>~/.config/opencode/skills/</code>；Claude Code 使用 <code>~/.claude/skills/</code>。</p>
+                <div class="code-block">
+                  <span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <code>cp -R jasper-skills/commit-date-review ~/.config/opencode/skills/</code>
+                  <button class="copy-btn" type="button" data-copy="cp -R jasper-skills/commit-date-review ~/.config/opencode/skills/">复制</button>
+                </div>
+              </div>
+            </li>
 
-            <span class="install-step">STEP 3</span>
-            <h3>确认运行时依赖</h3>
-            <p>部分技能的脚本需要额外运行时，例如 <code>commit-date-review</code> 需要 Git 与 Bun。</p>
-            <div class="code-hint"><code>bun --version &amp;&amp; git --version</code></div>
+            <li class="card install-step-card reveal" data-delay="2">
+              <span class="install-num" aria-hidden="true">3</span>
+              <div class="install-step-body">
+                <h3>确认运行时依赖</h3>
+                <p>部分技能的脚本需要额外运行时，例如 <code>commit-date-review</code> 需要 Git 与 Bun。</p>
+                <div class="code-block">
+                  <span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <code>bun --version &amp;&amp; git --version</code>
+                  <button class="copy-btn" type="button" data-copy="bun --version && git --version">复制</button>
+                </div>
+              </div>
+            </li>
 
-            <span class="install-step">STEP 4</span>
-            <h3>重启并触发</h3>
-            <p>重启或启动 Agent 后，直接说出触发场景（如「解读今天的 commit」），Agent 会自动发现并加载对应技能。</p>
-          </div>
+            <li class="card install-step-card reveal" data-delay="3">
+              <span class="install-num" aria-hidden="true">4</span>
+              <div class="install-step-body">
+                <h3>重启并触发</h3>
+                <p>重启或启动 Agent 后，直接说出触发场景（如「解读今天的 commit」），Agent 会自动发现并加载对应技能。</p>
+              </div>
+            </li>
+          </ol>
 
-          <div class="install-side">
-            <div class="card stat-card reveal" data-delay="1">
-              <span class="stat-label">规范</span>
+          <aside class="install-side">
+            <div class="card stat-card install-fact reveal">
+              <span class="stat-label">遵循规范</span>
               <div class="stat-value">Agent Skills</div>
               <p class="stat-note">每个技能包含 name、description 与 SKILL.md。</p>
             </div>
-            <div class="card stat-card reveal" data-delay="2">
+            <div class="card stat-card install-fact reveal" data-delay="1">
               <span class="stat-label">兼容 Agent</span>
               <div class="stat-value">OpenCode / Claude Code</div>
               <p class="stat-note">也支持兼容目录 ~/.claude/skills/ 与 ~/.agents/skills/。</p>
             </div>
-            <div class="card stat-card reveal" data-delay="3">
+            <div class="card stat-card install-fact reveal" data-delay="2">
               <span class="stat-label">更新方式</span>
               <div class="stat-value">git pull</div>
               <p class="stat-note">拉取最新后重新复制目录覆盖旧版本即可。</p>
             </div>
             <div class="cta-panel skills-cta reveal" data-delay="3">
+              <span class="section-kicker">SOURCE</span>
               <h2>想看看源码？</h2>
               <p>安装说明、目录结构与新增技能约定都在仓库 README 中。</p>
               <div class="cta-actions">
@@ -211,7 +253,7 @@
                 <a class="btn btn-secondary" id="readme-link" href="https://github.com/TrainerTan/jasper-skills#readme" target="_blank" rel="noopener noreferrer">查看 README</a>
               </div>
             </div>
-          </div>
+          </aside>
         </div>
       </div>
     </section>
