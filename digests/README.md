@@ -1,11 +1,12 @@
 # 每日趋势日报索引
 
-> 每天 08:00（北京时间）自动采集 Product Hunt、GitHub Trending、Hacker News、Hugging Face 与 TechCrunch AI，并整理成 Markdown 存档。仅保留最近 30 天（2026-11-29 至 2026-12-28），更早的日报自动清理。
+> 每天 08:00（北京时间）自动采集 Product Hunt、GitHub Trending、Hacker News、Hugging Face 与 TechCrunch AI，并整理成 Markdown 存档。仅保留最近 30 天（2026-11-30 至 2026-12-29），更早的日报自动清理。
 
 > 交互式浏览：[热点追踪页](../trends.html)；原始数据：[trends-data.js](trends-data.js)
 
 | 日期 | Product Hunt | GitHub Trending | Hacker News | HF 模型 | HF 论文 | AI 新闻 | 文件 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 2026-12-29 | 10 | 11 | 8 | 8 | 6 | 8 | [查看](2026-12-29.md) |
 | 2026-12-28 | 10 | 13 | 8 | 8 | 6 | 8 | [查看](2026-12-28.md) |
 | 2026-12-27 | 10 | 15 | 8 | 8 | 6 | 8 | [查看](2026-12-27.md) |
 | 2026-12-26 | 10 | 15 | 8 | 8 | 6 | 8 | [查看](2026-12-26.md) |
