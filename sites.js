@@ -65,12 +65,37 @@ window.SITE_HUB = {
       icon: "🧩"
     },
     {
+      title: "重点关注",
+      url: "https://trainertan.github.io/overview/focus.html",
+      description: "集中跟踪 AAS、AgentsLLM 与蝶动AI导航的版本发布、仓库提交、文档更新与热门技能动态。",
+      category: "project",
+      tags: ["信息源", "动态追踪", "重点关注"],
+      icon: "🎯",
+      featured: true
+    },
+    {
       title: "AgentsLLM",
       url: "https://agentsllm.dev/",
       description: "重点关注的信息源：AI Skills Marketplace，收录带安全扫描状态的开源 Agent Skills / MCP Servers，每日热门与本周新技能同步进入热点追踪。",
       category: "tool",
       tags: ["AI Skills", "信息源", "重点关注"],
       icon: "🧭"
+    },
+    {
+      title: "Agentic Awesome Skills",
+      url: "https://aaskills.tech/zh-cn/",
+      description: "重点关注的信息源：社区维护的开源 SKILL.md 技能库，配套 AAS Core CLI / MCP，版本与目录动态见重点关注页。",
+      category: "tool",
+      tags: ["AI Skills", "信息源", "重点关注"],
+      icon: "🧠"
+    },
+    {
+      title: "蝶动AI导航",
+      url: "https://www.diedong.com/search-ai/",
+      description: "重点关注的信息源：中文 AI 项目导航站，覆盖官网、GitHub 源码、定价、技术栈与星标趋势，重点跟踪搜索知识分类与星标飙升榜。",
+      category: "tool",
+      tags: ["AI 导航", "信息源", "重点关注"],
+      icon: "🦋"
     },
     {
       title: "写作与笔记",

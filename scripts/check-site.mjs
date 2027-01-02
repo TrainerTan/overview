@@ -7,9 +7,10 @@
  *
  * Checks:
  *   - required files exist
- *   - sites.js / app.js / trends.js compile and sites.js matches the expected schema
+ *   - sites.js / app.js / trends.js / skills.js / focus.js compile and sites.js matches the expected schema
  *   - HTML has a title, unique ids, working in-page anchors and local assets
  *   - digests/trends-data.js is valid, uses a <= 31 day window and has no expired digest pages
+ *   - focus-data.js is valid (AAS + AgentsLLM + 蝶动AI导航 schema)
  *   - styles.css braces are balanced
  *   - llms.txt exists and mentions the site title
  */
@@ -46,11 +47,14 @@ const requiredFiles = [
   "index.html",
   "trends.html",
   "skills.html",
+  "focus.html",
   "styles.css",
   "app.js",
   "trends.js",
   "skills-data.js",
   "skills.js",
+  "focus.js",
+  "focus-data.js",
   "sites.js",
   "llms.txt",
   "README.md",
@@ -65,7 +69,7 @@ for (const file of requiredFiles) {
 /* ---------- 2. scripts & config schema ---------- */
 let config = null;
 try {
-  for (const script of ["sites.js", "app.js", "trends.js", "skills-data.js", "skills.js"]) {
+  for (const script of ["sites.js", "app.js", "trends.js", "skills-data.js", "skills.js", "focus.js", "focus-data.js"]) {
     new vm.Script(read(script), { filename: script });
     check(`syntax: ${script}`, true);
   }
@@ -261,6 +265,46 @@ if (config && typeof config === "object") {
     );
   }
 
+  if (exists("focus.html")) {
+    const html = read("focus.html");
+    const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || "";
+    check("focus html: <title> is present", Boolean(title.trim()), JSON.stringify(title));
+    check("focus html: <title> mentions 重点关注", title.includes("重点关注"));
+
+    const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+    const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
+    check("focus html: ids are unique", duplicates.length === 0, [...new Set(duplicates)].join(", "));
+
+    const anchors = [...html.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
+    const missingAnchors = [...new Set(anchors.filter((a) => a && !ids.includes(a)))];
+    check("focus html: in-page anchors resolve", missingAnchors.length === 0, missingAnchors.join(", "));
+
+    const localAssets = [
+      ...new Set(
+        [...html.matchAll(/(?:href|src)="([^"]+)"/g)]
+          .map((m) => m[1])
+          .filter((url) => !/^(?:https?:)?\/\//i.test(url))
+          .filter((url) => !/^(?:#|mailto:|tel:|data:|javascript:)/i.test(url))
+          .map((url) => url.split(/[?#]/)[0])
+          .filter(Boolean)
+      )
+    ];
+    const missingAssets = localAssets.filter((asset) => !exists(asset));
+    check(
+      "focus html: local assets exist",
+      missingAssets.length === 0,
+      missingAssets.length ? missingAssets.join(", ") : `${localAssets.length} references`
+    );
+    check(
+      "focus html: loads focus scripts and data",
+      html.includes("focus-data.js") && html.includes("focus.js") && html.includes("sites.js")
+    );
+    check(
+      "focus html: nav links to focus page as current",
+      /href="focus\.html"/.test(html) && /aria-current="page"/.test(html)
+    );
+  }
+
   /* ---------- 3b. Hotspot data & retention ---------- */
   if (exists("digests/trends-data.js")) {
     try {
@@ -341,6 +385,74 @@ if (config && typeof config === "object") {
       }
     } catch (error) {
       check("trends data: loads without errors", false, error.message);
+    }
+  }
+
+  /* ---------- 3c. Focus data ---------- */
+  if (exists("focus-data.js")) {
+    try {
+      const sandbox = { window: {} };
+      vm.runInNewContext(read("focus-data.js"), sandbox, {
+        filename: "focus-data.js",
+        timeout: 2000
+      });
+      const focus = sandbox.window.FOCUS_DATA;
+      const isObject = Boolean(focus && typeof focus === "object");
+      check("focus data: window.FOCUS_DATA is defined", isObject);
+
+      if (isObject) {
+        const aas = focus.aaskills || {};
+        const agentsllm = focus.agentsllm || {};
+        const diedong = focus.diedong || {};
+        const aasReleases = Array.isArray(aas.releases) ? aas.releases : [];
+        const aasCommits = Array.isArray(aas.commits) ? aas.commits : [];
+        const agentsllmItems = Array.isArray(agentsllm.items) ? agentsllm.items : [];
+        const diedongRising = Array.isArray(diedong.rising) ? diedong.rising : [];
+
+        const aasProblems = [];
+        if (!/^https?:\/\//i.test(aas.url || "")) aasProblems.push("aaskills.url must be http(s)");
+        if (!aas.version) aasProblems.push("aaskills.version missing");
+        if (typeof aas.total !== "number" || aas.total < 0) aasProblems.push("aaskills.total must be a non-negative number");
+        aasReleases.forEach((r, i) => {
+          if (!r || !/^v?\d/.test(r.version || "")) aasProblems.push(`release #${i}: missing version`);
+        });
+        aasCommits.forEach((c, i) => {
+          if (!c || !c.message || !c.date) aasProblems.push(`commit #${i}: missing message or date`);
+        });
+        check(
+          "focus data: aaskills schema is valid",
+          aasProblems.length === 0,
+          aasProblems.length ? aasProblems.join("; ") : `v${aas.version}, ${aas.total} skills, ${aasReleases.length} releases`
+        );
+
+        const agentProblems = [];
+        if (!/^https?:\/\//i.test(agentsllm.url || "")) agentProblems.push("agentsllm.url must be http(s)");
+        agentsllmItems.forEach((item, i) => {
+          const label = item.name || `#${i}`;
+          if (!item.name) agentProblems.push(`${label}: missing name`);
+          if (!/^https?:\/\//i.test(item.url || "")) agentProblems.push(`${label}: url must start with http(s)://`);
+        });
+        check(
+          "focus data: agentsllm schema is valid",
+          agentProblems.length === 0,
+          agentProblems.length ? agentProblems.join("; ") : `${agentsllmItems.length} items`
+        );
+
+        const diedongProblems = [];
+        if (!/^https?:\/\//i.test(diedong.url || "")) diedongProblems.push("diedong.url must be http(s)");
+        diedongRising.forEach((item, i) => {
+          const label = item.name || `#${i}`;
+          if (!item.name) diedongProblems.push(`${label}: missing name`);
+          if (!/^https?:\/\//i.test(item.url || "")) diedongProblems.push(`${label}: url must start with http(s)://`);
+        });
+        check(
+          "focus data: diedong schema is valid",
+          diedongProblems.length === 0,
+          diedongProblems.length ? diedongProblems.join("; ") : `${diedong.totalProjects || 0} projects, ${diedongRising.length} rising`
+        );
+      }
+    } catch (error) {
+      check("focus data: loads without errors", false, error.message);
     }
   }
 

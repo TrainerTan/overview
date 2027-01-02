@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="重点关注 — 持续跟踪 Agentic Awesome Skills (aaskills.tech)、AgentsLLM 与蝶动AI导航 (diedong.com) 的版本发布、仓库提交、文档更新、最新收录与热门技能动态。" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>重点关注 · Jasper's Agent工作台</title>
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="重点关注 · Jasper's Agent工作台" />
+  <meta property="og:description" content="持续跟踪 Agentic Awesome Skills、AgentsLLM 与蝶动AI导航的版本、仓库、文档、项目收录与技能动态。" />
+  <meta property="og:url" content="https://trainertan.github.io/overview/focus.html" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml" />
+  <link rel="canonical" href="https://trainertan.github.io/overview/focus.html" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="sites.js" defer></script>
+  <script src="focus-data.js" defer></script>
+  <script src="focus.js" defer></script>
+</head>
+<body class="focus-page">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="返回站点总览首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M13 10v8.6c0 2.7-1.8 4.2-4 4.2-1.6 0-2.9-.7-3.6-1.9" />
+            <path d="M16.5 10H26" />
+            <path d="M21.25 10v12.8" />
+          </svg>
+        </span>
+        <span class="brand-name" id="brand-name">Jasper</span>
+        <span class="brand-divider" aria-hidden="true">/</span>
+        <span class="brand-tag">重点关注</span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a href="index.html">首页</a>
+        <a href="trends.html">热点追踪</a>
+        <a href="skills.html">技能仓库</a>
+        <a href="focus.html" aria-current="page">重点关注</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="icon-link" id="header-github" href="https://github.com/TrainerTan/overview" target="_blank" rel="noopener noreferrer" aria-label="GitHub 仓库">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.93.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
+          </svg>
+        </a>
+        <button class="icon-link theme-toggle" type="button" aria-label="切换深色模式" title="切换主题">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero focus-hero" aria-labelledby="hero-title">
+      <div class="container hero-inner">
+        <div class="eyebrow reveal">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>FOCUS TRACKER</span>
+          <span class="eyebrow-sep" aria-hidden="true"></span>
+          <span>重点关注站点动态</span>
+        </div>
+
+        <h1 id="hero-title" class="hero-title reveal" data-delay="1">重点关注<span class="accent">.</span></h1>
+        <p class="hero-subtitle reveal" data-delay="2">Agentic Awesome Skills × AgentsLLM × 蝶动AI导航</p>
+        <p class="hero-desc reveal" data-delay="2">
+          集中跟踪重点关注站点的版本发布、仓库提交、文档更新、项目收录与热门技能动态；
+          数据由每日工作流自动采集，更新至 <span id="focus-updated">—</span>。
+        </p>
+
+        <div class="hero-actions reveal" data-delay="3">
+          <a class="btn btn-primary" href="https://aaskills.tech/zh-cn/" target="_blank" rel="noopener noreferrer">打开 AAS 中文站 ↗</a>
+          <a class="btn btn-secondary" href="https://agentsllm.dev/" target="_blank" rel="noopener noreferrer">AgentsLLM ↗</a>
+          <a class="btn btn-secondary" href="https://www.diedong.com/search-ai/" target="_blank" rel="noopener noreferrer">蝶动 · 搜索知识 ↗</a>
+          <a class="btn btn-secondary" href="trends.html?category=skill">技能热点追踪</a>
+        </div>
+
+        <div class="hero-stats focus-stats reveal" data-delay="3" aria-label="重点关注统计">
+          <div class="hero-stat">
+            <strong id="stat-aas-version">—</strong>
+            <span>AAS 当前版本</span>
+          </div>
+          <span class="stat-sep" aria-hidden="true"></span>
+          <div class="hero-stat">
+            <strong id="stat-aas-total">—</strong>
+            <span>AAS 技能总数</span>
+          </div>
+          <span class="stat-sep" aria-hidden="true"></span>
+          <div class="hero-stat">
+            <strong id="stat-diedong-total">—</strong>
+            <span>蝶动收录项目</span>
+          </div>
+          <span class="stat-sep" aria-hidden="true"></span>
+          <div class="hero-stat">
+            <strong id="stat-agentsllm">—</strong>
+            <span>AgentsLLM 动态</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 重点关注站点 -->
+    <section class="section section-alt focus-section" id="sites" aria-labelledby="sites-title">
+      <div class="container">
+        <div class="section-head focus-section-head reveal">
+          <span class="section-kicker">01 / FOCUS SITES</span>
+          <h2 id="sites-title">重点关注站点</h2>
+          <p>三个 AI 信息源，分别从版本发布、热门技能与项目收录三个维度持续跟踪。</p>
+        </div>
+        <div class="focus-sites-grid" id="focus-sites"></div>
+      </div>
+    </section>
+
+    <!-- AAS 版本与目录 -->
+    <section class="section focus-section" id="aas" aria-labelledby="aas-title">
+      <div class="container">
+        <div class="section-head focus-section-head reveal">
+          <span class="section-kicker">02 / AAS RELEASES</span>
+          <h2 id="aas-title">AAS · 版本与目录动态</h2>
+          <p>来自 <a href="https://aaskills.tech/zh-cn/" target="_blank" rel="noopener noreferrer">aaskills.tech</a> 的目录统计与 <a href="https://github.com/sickn33/agentic-awesome-skills/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a> 版本日志。</p>
+        </div>
+        <div class="focus-panels">
+          <div class="focus-panel-main">
+            <h3 class="focus-subtitle">最近发布</h3>
+            <div class="focus-release-list" id="aas-releases"></div>
+          </div>
+          <aside class="focus-panel-side">
+            <div class="card focus-side-card" id="aas-catalog"></div>
+            <div class="card focus-side-card" id="aas-checkpoints"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 蝶动AI导航 -->
+    <section class="section section-alt focus-section" id="diedong" aria-labelledby="diedong-title">
+      <div class="container">
+        <div class="section-head focus-section-head reveal">
+          <span class="section-kicker">03 / DIEDONG</span>
+          <h2 id="diedong-title">蝶动AI导航 · 项目动态</h2>
+          <p>重点跟踪 <a href="https://www.diedong.com/search-ai/" target="_blank" rel="noopener noreferrer">搜索知识分类</a> 的最新收录、<a href="https://www.diedong.com/rising/" target="_blank" rel="noopener noreferrer">星标飙升榜</a> 与全站最新收录。</p>
+        </div>
+
+        <div class="focus-kpi-grid" id="diedong-kpis"></div>
+
+        <div class="focus-panels focus-diedong-panels">
+          <div class="card focus-activity-card">
+            <div class="focus-card-head">
+              <h3 class="focus-subtitle">搜索知识 · 最新收录</h3>
+              <span class="pill-count" id="diedong-search-total"></span>
+            </div>
+            <div class="focus-project-grid focus-project-grid-compact" id="diedong-search"></div>
+          </div>
+          <aside class="card focus-side-card">
+            <h3 class="focus-subtitle">星标飙升榜 · 近 7 天</h3>
+            <ol class="focus-rising-list" id="diedong-rising"></ol>
+          </aside>
+        </div>
+
+        <div class="card focus-activity-card focus-latest-card">
+          <div class="focus-card-head">
+            <h3 class="focus-subtitle">全站最新收录</h3>
+            <a class="focus-inline-link" href="https://www.diedong.com/" target="_blank" rel="noopener noreferrer">打开蝶动首页 <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="focus-project-grid" id="diedong-latest"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AAS 其他动态 -->
+    <section class="section focus-section" id="activity" aria-labelledby="activity-title">
+      <div class="container">
+        <div class="section-head focus-section-head reveal">
+          <span class="section-kicker">04 / AAS ACTIVITY</span>
+          <h2 id="activity-title">AAS · 其他动态</h2>
+          <p>仓库最近提交与最近更新的文档，捕捉版本发布之外的持续变化。</p>
+        </div>
+        <div class="focus-activity-grid">
+          <div class="card focus-activity-card">
+            <h3 class="focus-subtitle">最近提交</h3>
+            <ol class="focus-commit-list" id="aas-commits"></ol>
+          </div>
+          <div class="card focus-activity-card">
+            <h3 class="focus-subtitle">文档更新</h3>
+            <ul class="focus-doc-list" id="aas-docs"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AgentsLLM 动态 -->
+    <section class="section section-alt focus-section" id="agentsllm" aria-labelledby="agentsllm-title">
+      <div class="container">
+        <div class="section-head focus-section-head reveal">
+          <span class="section-kicker">05 / AGENTSLLM</span>
+          <h2 id="agentsllm-title">AgentsLLM · 热门技能动态</h2>
+          <p>首页 Trending Skills 与 New This Week 的最新快照，含安全扫描状态与 Stars。</p>
+        </div>
+        <div class="card focus-table-card">
+          <div class="focus-table-wrap">
+            <table class="focus-table" id="agentsllm-table">
+              <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  <th scope="col">Skill</th>
+                  <th scope="col">分类 / 榜单</th>
+                  <th scope="col">描述</th>
+                  <th scope="col">Stars</th>
+                  <th scope="col">安全</th>
+                  <th scope="col">作者</th>
+                </tr>
+              </thead>
+              <tbody id="agentsllm-list"></tbody>
+            </table>
+          </div>
+        </div>
+        <noscript>
+          <p class="noscript-note">
+            请启用 JavaScript 以浏览重点关注动态；也可以直接访问
+            <a href="https://aaskills.tech/zh-cn/" target="_blank" rel="noopener noreferrer">aaskills.tech</a> 与
+            <a href="https://agentsllm.dev/" target="_blank" rel="noopener noreferrer">agentsllm.dev</a>。
+          </p>
+        </noscript>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 <span id="footer-name">Jasper</span>. 重点关注动态由 <a href="https://github.com/TrainerTan/overview/blob/main/scripts/collect-focus.mjs" target="_blank" rel="noopener noreferrer">collect-focus.mjs</a> 自动采集。</span>
+      <span class="footer-links">
+        <a href="index.html">首页</a>
+        <a href="trends.html">热点追踪</a>
+        <a href="skills.html">技能仓库</a>
+        <a href="#top">回到顶部 ↑</a>
+      </span>
+    </div>
+  </footer>
+</body>
+</html>

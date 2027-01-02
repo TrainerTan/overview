@@ -7,6 +7,7 @@
 - 站点目录：搜索（快捷键 `/`）、分类筛选、卡片网格，支持「即将上线」状态
 - 热点追踪页（`trends.html`）：从 `digests/` 自动汇总热点，按分类与关键词标签打标，以表格紧凑展示并支持搜索 / 分类 / 标签 / 日期筛选；按日期分组折叠，默认展开当天（最新一天），滚动保留最近 30 天
 - 技能仓库页（`skills.html`）：展示 `TrainerTan/jasper-skills` 仓库中的 AI Agent Skills，按分类给出类别介绍，并展示单个技能的用途、依赖、触发示例与安装步骤（推荐 `npx skills` 一键安装）；首页顶部导航与卡片均提供入口并显示技能数量
+- 重点关注页（`focus.html`）：集中跟踪 **AAS（aaskills.tech）**、**AgentsLLM** 与 **蝶动AI导航（diedong.com）** 的版本发布、仓库提交、文档更新、项目收录与热门技能动态；数据由 `scripts/collect-focus.mjs` 每日自动采集到 `focus-data.js`
 - 数据与页面分离：所有站点集中配置在 `sites.js`，技能数据配置在 `skills-data.js`，新增站点 / 技能无需改动 HTML
 - 极简浅色设计（Vercel / Stripe 风格），支持深色模式与系统主题跟随
 - 响应式布局，桌面 / 平板 / 手机均适配，尊重 `prefers-reduced-motion`
@@ -53,13 +54,14 @@ python -m http.server 8000
 | `.github/actions/collect-trends/action.yml` | **自定义 composite Action**：抓取 **AgentsLLM（重点关注）**、Product Hunt、GitHub Trending、Hacker News、Hugging Face（热门模型 / 每日论文）与 TechCrunch AI，生成每日 Markdown 日报并导出原始 JSON |
 | `.github/workflows/ci.yml` | push / PR 时运行校验，并把 `site-report.json` 作为 artifact 上传 |
 | `.github/workflows/link-check.yml` | 每周一 09:00（北京时间）及 `sites.js` 变更时巡检外部链接，结果写入 Step Summary |
-| `.github/workflows/daily-digest.yml` | 每天 08:00（北京时间）及采集脚本变更时生成 `digests/YYYY-MM-DD.md`，调用 Copilot 梳理后提交回仓库并触发 Pages 部署 |
+| `.github/workflows/daily-digest.yml` | 每天 08:00（北京时间）生成 `digests/YYYY-MM-DD.md`，同时运行 `collect-focus.mjs` 更新 `focus-data.js`，调用 Copilot 梳理后提交回仓库并触发 Pages 部署 |
 | `.github/workflows/deploy-pages.yml` | 校验通过后构建并部署到 GitHub Pages（需将 Pages Source 设为 **GitHub Actions**） |
 | `scripts/check-site.mjs` | 校验脚本，可在本地直接运行 |
 | `scripts/check-links.mjs` | 外链巡检脚本，可在本地直接运行 |
 | `scripts/collect-trends.mjs` | 趋势采集脚本，可手动生成任意日期的日报 |
 | `scripts/build-trends-index.mjs` | 解析 `digests/*.md`，生成 `digests/trends-data.js` 热点数据与索引，并删除超出 30 天窗口的旧日报 |
 | `scripts/curate-with-copilot.mjs` | 调用 GitHub Copilot CLI 为日报生成「Copilot 梳理」章节 |
+| `scripts/collect-focus.mjs` | 采集重点关注站点（AAS 目录/版本/提交/文档、AgentsLLM 热门技能、蝶动AI导航 搜索知识/飙升榜/最新收录），生成 `focus-data.js` |
 
 本地运行：
 
@@ -69,6 +71,7 @@ node scripts/check-links.mjs
 node scripts/collect-trends.mjs            # 生成今日日报到 digests/
 node scripts/collect-trends.mjs --date 2026-12-24 --agentsllm-limit 12 --ph-limit 10 --gh-limit 25 --gh-board-limit 15 --hn-limit 8 --hf-limit 8 --paper-limit 6 --news-limit 8
 node scripts/collect-trends.mjs --raw-out raw.json   # 同时导出原始 JSON
+node scripts/collect-focus.mjs                     # 生成重点关注数据到 focus-data.js
 node scripts/build-trends-index.mjs --today 2026-12-23 --days 30   # 单独重建热点数据与索引（含过期清理）
 node scripts/curate-with-copilot.mjs --raw raw.json  # 本地已登录 copilot CLI 时可生成 AI 梳理
 ```
@@ -124,6 +127,7 @@ overview/
 │   ├── check-site.mjs                     # 站点校验脚本
 │   ├── check-links.mjs                    # 外链巡检脚本
 │   ├── collect-trends.mjs                 # 趋势采集脚本
+│   ├── collect-focus.mjs                  # 重点关注站点采集脚本
 │   ├── build-trends-index.mjs             # 热点打标 / 索引 / 过期清理脚本
 │   └── curate-with-copilot.mjs            # Copilot 梳理脚本
 ├── digests/
@@ -133,11 +137,14 @@ overview/
 ├── index.html          # 首页页面结构
 ├── trends.html         # 热点追踪页
 ├── skills.html         # 技能仓库介绍页
+├── focus.html          # 重点关注站点动态页
 ├── styles.css          # 设计变量与所有样式
 ├── app.js              # 首页主题切换、目录渲染、搜索与筛选
 ├── trends.js           # 热点追踪页筛选与渲染
 ├── skills-data.js      # 技能仓库分类与技能数据（新增技能编辑这里）
 ├── skills.js           # 技能仓库页筛选、分类介绍与技能卡片渲染
+├── focus-data.js       # 重点关注站点动态数据（自动生成）
+├── focus.js            # 重点关注页渲染与主题切换
 ├── sites.js            # 站点与分类配置（日常编辑这里）
 ├── llms.txt            # 面向 LLM 的站点说明与入口索引
 ├── assets/favicon.svg  # 站点图标

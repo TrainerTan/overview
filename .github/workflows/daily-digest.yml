@@ -11,6 +11,7 @@ on:
       - "scripts/collect-trends.mjs"
       - "scripts/build-trends-index.mjs"
       - "scripts/curate-with-copilot.mjs"
+      - "scripts/collect-focus.mjs"
       - ".github/actions/collect-trends/action.yml"
       - ".github/workflows/daily-digest.yml"
 
@@ -47,6 +48,10 @@ jobs:
           paper-limit: "6"
           news-limit: "8"
 
+      - name: Collect focus sites (AAS + AgentsLLM + 蝶动AI导航)
+        shell: bash
+        run: node scripts/collect-focus.mjs --out focus-data.js
+
       # Best effort: if Copilot CLI cannot be installed or used, the next step
       # warns and keeps the deterministic digest generated above.
       - name: Install Copilot CLI
@@ -71,13 +76,13 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add digests
+          git add digests focus-data.js
           if git diff --cached --quiet; then
             echo "No changes to commit"
             exit 0
           fi
           DATE=$(date -u +%F)
-          git commit -m "chore(digest): daily trends ${DATE}"
+          git commit -m "chore(digest): daily trends + focus ${DATE}"
           git pull --rebase --autostash origin main
           git push origin main
 

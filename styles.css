@@ -1607,6 +1607,714 @@ a.site-card:hover .site-arrow { transform: translate(2px, -2px); color: var(--ac
 .site-footer a:hover { color: var(--text); }
 
 /* =========================================================
+/* =========================================================
+    Focus tracker
+    ========================================================= */
+.focus-hero {
+  background-image:
+    radial-gradient(ellipse 60% 50% at 50% -10%, var(--accent-soft), transparent 72%),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: auto, 56px 56px, 56px 56px;
+}
+.focus-stats { gap: 22px; }
+
+.focus-section { scroll-margin-top: calc(var(--header-h) + 16px); }
+.focus-section-head p a { color: var(--accent); }
+.focus-subtitle {
+  margin: 0 0 16px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-secondary);
+}
+.focus-mini-title {
+  margin: 20px 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.focus-inline-link {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+.focus-inline-link:hover { color: var(--accent); text-decoration: underline; }
+.pill-count {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+.focus-empty {
+  margin: 0;
+  padding: 18px 4px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* ---- Focus site cards ---- */
+.focus-sites-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.focus-site-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+}
+.focus-site-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.focus-site-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 12px;
+  font-size: 22px;
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+}
+.focus-site-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.focus-site-title-wrap h3 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.focus-site-badge {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+[data-theme="dark"] .focus-site-badge {
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.14);
+  border-color: rgba(251, 191, 36, 0.35);
+}
+.focus-site-desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+.focus-site-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.focus-site-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.focus-site-stat span { font-size: 11px; color: var(--text-muted); }
+.focus-site-stat strong {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.focus-site-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.focus-site-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  transition: color 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ease);
+}
+.focus-site-action:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+.focus-site-action-primary {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.focus-site-action-primary:hover { color: #fff; }
+
+/* ---- AAS panels ---- */
+.focus-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.focus-panel-main { min-width: 0; }
+.focus-panel-side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+.focus-side-card { padding: 22px; }
+
+.focus-release-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.focus-release-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  transition: transform 0.25s var(--ease), box-shadow 0.25s ease;
+}
+.focus-release-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.focus-release-card.is-latest {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 5%, var(--surface)), var(--surface) 60%);
+}
+.focus-release-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.focus-release-version {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.focus-latest-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+[data-theme="dark"] .focus-latest-badge {
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.14);
+  border-color: rgba(251, 191, 36, 0.35);
+}
+.focus-release-date {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.focus-release-card h4 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.focus-release-summary {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+.focus-release-foot {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+/* ---- Tag helpers ---- */
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.focus-skill-tags .tag { font-size: 11px; }
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+/* ---- AAS catalog & checkpoints ---- */
+.focus-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.focus-stat-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+}
+.focus-stat-grid span { font-size: 11px; color: var(--text-muted); }
+.focus-stat-grid strong { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+.focus-risk-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.focus-risk-chip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+}
+.focus-risk-chip strong { color: var(--text); }
+.focus-cat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.focus-cat-row {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 10px;
+}
+.focus-cat-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.focus-cat-bar {
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.focus-cat-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 60%, #7c3aed));
+}
+.focus-cat-count {
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: right;
+  color: var(--text-secondary);
+}
+.focus-checkpoint-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.focus-checkpoint-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+}
+.focus-checkpoint-list li.is-current {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.focus-checkpoint-version {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+.focus-checkpoint-count {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ---- AAS commits & docs ---- */
+.focus-activity-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.focus-activity-card { padding: 22px; }
+.focus-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.focus-card-head .focus-subtitle { margin: 0; }
+.focus-commit-list,
+.focus-doc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+.focus-commit-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+.focus-commit-list li:last-child { border-bottom: 0; }
+.focus-commit-date {
+  flex: none;
+  width: 84px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.focus-commit-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.focus-commit-msg {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  word-break: break-word;
+}
+.focus-commit-msg:hover { color: var(--accent); }
+.focus-commit-meta {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.focus-doc-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+}
+.focus-doc-list li:last-child { border-bottom: 0; }
+.focus-doc-link {
+  font-size: 13px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.focus-doc-link:hover { color: var(--accent); }
+.focus-doc-date {
+  flex: none;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* ---- 蝶动AI导航 ---- */
+.focus-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.focus-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+.focus-kpi span { font-size: 11.5px; color: var(--text-muted); }
+.focus-kpi strong { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+
+.focus-diedong-panels { margin-bottom: 20px; }
+.focus-project-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.focus-project-grid-compact {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.focus-project {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 11px;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  transition: border-color 0.2s ease, transform 0.2s var(--ease);
+}
+.focus-project:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+}
+.focus-project-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.focus-project-title {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.focus-project-title:hover { color: var(--accent); }
+.focus-project-stars {
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: #b45309;
+}
+[data-theme="dark"] .focus-project-stars { color: #fbbf24; }
+.focus-project-tagline {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.focus-project-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+.focus-project-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.focus-project-badges .tag { font-size: 10.5px; }
+.focus-project-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.focus-rising-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.focus-rising-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+}
+.focus-rising-rank {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.focus-rising-item:nth-child(1) .focus-rising-rank,
+.focus-rising-item:nth-child(2) .focus-rising-rank,
+.focus-rising-item:nth-child(3) .focus-rising-rank {
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.1);
+  border-color: rgba(245, 158, 11, 0.3);
+}
+[data-theme="dark"] .focus-rising-item:nth-child(1) .focus-rising-rank,
+[data-theme="dark"] .focus-rising-item:nth-child(2) .focus-rising-rank,
+[data-theme="dark"] .focus-rising-item:nth-child(3) .focus-rising-rank {
+  color: #fbbf24;
+}
+.focus-rising-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+.focus-rising-main a {
+  font-size: 13.5px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.focus-rising-main a:hover { color: var(--accent); }
+.focus-rising-tag {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.focus-rising-num {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+}
+.focus-rising-num b { font-size: 13.5px; font-weight: 800; color: #b45309; }
+[data-theme="dark"] .focus-rising-num b { color: #fbbf24; }
+.focus-rising-num small { font-size: 10.5px; color: var(--text-muted); }
+.focus-latest-card { margin-top: 20px; }
+
+/* ---- AgentsLLM table ---- */
+.focus-table-card { padding: 4px; overflow: hidden; }
+.focus-table-wrap { overflow-x: auto; }
+.focus-table {
+  width: 100%;
+  min-width: 860px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.focus-table th {
+  padding: 10px 14px;
+  background: var(--bg-alt);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.focus-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.focus-table tbody tr:last-child td { border-bottom: 0; }
+.focus-table tbody tr:hover { background: var(--bg-alt); }
+.focus-skill-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  min-width: 140px;
+}
+.focus-skill-name a { color: var(--text); }
+.focus-skill-name a:hover { color: var(--accent); }
+.focus-skill-desc {
+  max-width: 320px;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.focus-security {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.focus-security-passed {
+  color: #15803d;
+  background: rgba(22, 163, 74, 0.12);
+  border: 1px solid rgba(22, 163, 74, 0.3);
+}
+[data-theme="dark"] .focus-security-passed {
+  color: #4ade80;
+  background: rgba(74, 222, 128, 0.14);
+  border-color: rgba(74, 222, 128, 0.35);
+}
+.focus-security-failed {
+  color: #b91c1c;
+  background: rgba(220, 38, 38, 0.12);
+  border: 1px solid rgba(220, 38, 38, 0.3);
+}
+[data-theme="dark"] .focus-security-failed {
+  color: #f87171;
+  background: rgba(248, 113, 113, 0.14);
+  border-color: rgba(248, 113, 113, 0.35);
+}
+.focus-security-audit {
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+[data-theme="dark"] .focus-security-audit {
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.14);
+  border-color: rgba(251, 191, 36, 0.35);
+}
+.focus-security-pending {
+  color: var(--text-muted);
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+}
+
+/* =========================================================
+    Reveal animation
+    ========================================================= */
    Reveal animation
    ========================================================= */
 .reveal {
@@ -1627,6 +2335,12 @@ a.site-card:hover .site-arrow { transform: translate(2px, -2px); color: var(--ac
   .site-card.is-featured { grid-column: span 2; }
   .about-grid { grid-template-columns: 1fr; }
   .about-side { grid-template-columns: repeat(3, 1fr); }
+  .focus-sites-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .focus-panels { grid-template-columns: 1fr; }
+  .focus-activity-grid { grid-template-columns: 1fr; }
+  .focus-release-list { grid-template-columns: 1fr; }
+  .focus-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .focus-project-grid, .focus-project-grid-compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 640px) {
@@ -1646,6 +2360,12 @@ a.site-card:hover .site-arrow { transform: translate(2px, -2px); color: var(--ac
   .hotspot-day-head { padding: 10px 12px; }
   .hotspot-table th,
   .hotspot-table td { padding: 9px 12px; }
+  .focus-sites-grid { grid-template-columns: 1fr; }
+  .focus-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .focus-project-grid, .focus-project-grid-compact { grid-template-columns: 1fr; }
+  .focus-stat-grid { grid-template-columns: 1fr; }
+  .focus-cat-row { grid-template-columns: 70px minmax(0, 1fr) 44px; }
+  .focus-commit-date { width: 72px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
