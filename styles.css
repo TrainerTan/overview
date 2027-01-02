@@ -1366,17 +1366,20 @@ a.site-card:hover .site-arrow { transform: translate(2px, -2px); color: var(--ac
   gap: 22px;
   align-items: start;
 }
+.install-grid > * { min-width: 0; }
 .install-steps {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
   gap: 16px;
+  min-width: 0;
 }
 .install-step-card {
   display: flex;
   align-items: flex-start;
   gap: 16px;
+  min-width: 0;
   padding: 22px 24px;
   border-radius: var(--skills-radius);
   box-shadow: var(--shadow-sm);
