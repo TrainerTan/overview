@@ -82,6 +82,7 @@
   setHref("repo-link", repo.url || "https://github.com/TrainerTan/jasper-skills");
   setHref("readme-link", repo.readme || "https://github.com/TrainerTan/jasper-skills#readme");
   setHref("header-github", repo.url || "https://github.com/TrainerTan/jasper-skills");
+  setText("hero-desc", repo.intro);
 
   const categoryMap = new Map(categories.map(function (c) { return [c.id, c]; }));
   function skillsIn(categoryId) {

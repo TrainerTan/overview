@@ -83,8 +83,7 @@
         <h1 id="hero-title" class="hero-title skills-title reveal" data-delay="1">技能仓库<span class="accent">.</span></h1>
         <p class="hero-subtitle reveal" data-delay="2">jasper 的实用 AI Agent Skills 合集</p>
         <p class="hero-desc reveal" data-delay="2" id="hero-desc">
-          遵循 SKILL.md 规范，适用于 OpenCode、Claude Code 等支持 skills 的 Agent。
-          这里按类别整理每个技能的用途、依赖与使用方式。
+          jasper 的实用 AI Agent Skills 合集，遵循 Agent Skills 的 SKILL.md 规范，适用于 OpenCode、Claude Code 等支持 skills 的 Agent，支持 npx skills 一键安装。
         </p>
 
         <div class="hero-actions reveal" data-delay="3">
@@ -113,13 +112,13 @@
           </div>
           <span class="stat-sep" aria-hidden="true"></span>
           <div class="hero-stat skills-stat">
-            <strong>Git Pull</strong>
-            <span>更新方式</span>
+            <strong>npx skills</strong>
+            <span>安装方式</span>
           </div>
         </div>
 
         <ul class="skills-trust reveal" data-delay="3" aria-label="特性">
-          <li>独立技能目录，即拷即用</li>
+          <li>npx skills 一键安装，支持 Git Pull 更新</li>
           <li>兼容 OpenCode / Claude Code</li>
           <li>附安装说明与依赖检查</li>
         </ul>
@@ -175,7 +174,7 @@
         <div class="section-head skills-section-head reveal">
           <span class="section-kicker">03 / INSTALL</span>
           <h2 id="install-title">安装与使用</h2>
-          <p>每个技能是独立目录，核心说明为目录下的 <code>SKILL.md</code>，复制到 Agent 的 skills 目录即可生效。</p>
+          <p>推荐用 <code>npx skills</code> 从仓库直接安装（要求 Node.js ≥ 22.20）；每个技能是独立目录，核心说明为目录下的 <code>SKILL.md</code>，也可以克隆后手动复制到 Agent 的 skills 目录。</p>
         </div>
 
         <div class="install-grid">
@@ -183,12 +182,12 @@
             <li class="card install-step-card reveal">
               <span class="install-num" aria-hidden="true">1</span>
               <div class="install-step-body">
-                <h3>获取仓库</h3>
-                <p>克隆技能仓库到本地，后续更新只需 <code>git pull</code>。</p>
+                <h3>用 npx skills 安装</h3>
+                <p>先查看仓库里可安装的技能，再交互式选择技能与目标 Agent；也支持克隆后 <code>git pull</code> 更新。</p>
                 <div class="code-block">
                   <span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                  <code>git clone https://github.com/TrainerTan/jasper-skills.git</code>
-                  <button class="copy-btn" type="button" data-copy="git clone https://github.com/TrainerTan/jasper-skills.git">复制</button>
+                  <code>npx skills add TrainerTan/jasper-skills --list</code>
+                  <button class="copy-btn" type="button" data-copy="npx skills add TrainerTan/jasper-skills --list">复制</button>
                 </div>
               </div>
             </li>
@@ -196,12 +195,12 @@
             <li class="card install-step-card reveal" data-delay="1">
               <span class="install-num" aria-hidden="true">2</span>
               <div class="install-step-body">
-                <h3>复制到 skills 目录</h3>
-                <p>OpenCode 全局目录为 <code>~/.config/opencode/skills/</code>；Claude Code 使用 <code>~/.claude/skills/</code>。</p>
+                <h3>指定技能与 Agent</h3>
+                <p>用 <code>-a</code> 指定 Agent、<code>-g</code> 安装到用户级全局目录、<code>-s</code> 指定技能；例如只装 <code>teleai-multimodal</code> 到 OpenCode。</p>
                 <div class="code-block">
                   <span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                  <code>cp -R jasper-skills/commit-date-review ~/.config/opencode/skills/</code>
-                  <button class="copy-btn" type="button" data-copy="cp -R jasper-skills/commit-date-review ~/.config/opencode/skills/">复制</button>
+                  <code>npx skills add TrainerTan/jasper-skills --skill teleai-multimodal -a opencode -g -y</code>
+                  <button class="copy-btn" type="button" data-copy="npx skills add TrainerTan/jasper-skills --skill teleai-multimodal -a opencode -g -y">复制</button>
                 </div>
               </div>
             </li>
@@ -210,11 +209,11 @@
               <span class="install-num" aria-hidden="true">3</span>
               <div class="install-step-body">
                 <h3>确认运行时依赖</h3>
-                <p>部分技能的脚本需要额外运行时，例如 <code>commit-date-review</code> 需要 Git 与 Bun。</p>
+                <p><code>commit-date-review</code> 需要 Git 与 Bun（Node.js 可选）；<code>teleai-multimodal</code> 需要 Node.js 22+，零 npm 依赖。</p>
                 <div class="code-block">
                   <span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                  <code>bun --version &amp;&amp; git --version</code>
-                  <button class="copy-btn" type="button" data-copy="bun --version && git --version">复制</button>
+                  <code>git --version &amp;&amp; bun --version &amp;&amp; node --version</code>
+                  <button class="copy-btn" type="button" data-copy="git --version && bun --version && node --version">复制</button>
                 </div>
               </div>
             </li>
@@ -223,7 +222,7 @@
               <span class="install-num" aria-hidden="true">4</span>
               <div class="install-step-body">
                 <h3>重启并触发</h3>
-                <p>重启或启动 Agent 后，直接说出触发场景（如「解读今天的 commit」），Agent 会自动发现并加载对应技能。</p>
+                <p>重启或启动 Agent 后，直接说出触发场景（如「解读今天的 commit」或「用 TeleAI 出一张设定图」），Agent 会自动发现并加载对应技能。</p>
               </div>
             </li>
           </ol>
@@ -240,9 +239,14 @@
               <p class="stat-note">也支持兼容目录 ~/.claude/skills/ 与 ~/.agents/skills/。</p>
             </div>
             <div class="card stat-card install-fact reveal" data-delay="2">
-              <span class="stat-label">更新方式</span>
-              <div class="stat-value">git pull</div>
-              <p class="stat-note">拉取最新后重新复制目录覆盖旧版本即可。</p>
+              <span class="stat-label">安装 / 更新方式</span>
+              <div class="stat-value">npx skills / git pull</div>
+              <p class="stat-note">推荐 npx skills 直接安装；手动克隆时拉取最新后重新安装或复制目录覆盖旧版本。</p>
+            </div>
+            <div class="card stat-card install-fact reveal" data-delay="3">
+              <span class="stat-label">重点关注信息源</span>
+              <div class="stat-value"><a href="https://agentsllm.dev/" target="_blank" rel="noopener noreferrer">AgentsLLM ↗</a></div>
+              <p class="stat-note">AI Skills Marketplace，按安全扫描状态收录 13,000+ 开源 Agent Skills；每日热门 Skills 会同步进入<a href="trends.html?category=skill">热点追踪</a>。</p>
             </div>
             <div class="cta-panel skills-cta reveal" data-delay="3">
               <span class="section-kicker">SOURCE</span>
