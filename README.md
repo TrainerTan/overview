@@ -6,7 +6,7 @@
 
 - 站点目录：搜索（快捷键 `/`）、分类筛选、卡片网格，支持「即将上线」状态
 - 热点追踪页（`trends.html`）：从 `digests/` 自动汇总热点，按分类与关键词标签打标，以表格紧凑展示并支持搜索 / 分类 / 标签 / 日期筛选；按日期分组折叠，默认展开当天（最新一天），滚动保留最近 30 天
-- 技能仓库页（`skills.html`）：展示 `TrainerTan/jasper-skills` 仓库中的 AI Agent Skills，按分类给出类别介绍，并展示单个技能的用途、依赖、触发示例与安装步骤；首页顶部导航与卡片均提供入口并显示技能数量
+- 技能仓库页（`skills.html`）：展示 `TrainerTan/jasper-skills` 仓库中的 AI Agent Skills，按分类给出类别介绍，并展示单个技能的用途、依赖、触发示例与安装步骤（推荐 `npx skills` 一键安装）；首页顶部导航与卡片均提供入口并显示技能数量
 - 数据与页面分离：所有站点集中配置在 `sites.js`，技能数据配置在 `skills-data.js`，新增站点 / 技能无需改动 HTML
 - 极简浅色设计（Vercel / Stripe 风格），支持深色模式与系统主题跟随
 - 响应式布局，桌面 / 平板 / 手机均适配，尊重 `prefers-reduced-motion`
@@ -50,7 +50,7 @@ python -m http.server 8000
 | 文件 | 作用 |
 | --- | --- |
 | `.github/actions/validate-site/action.yml` | **自定义 composite Action**：校验 `sites.js` 结构、HTML 锚点、本地资源、CSS 与 `llms.txt`，输出 JSON 报告 |
-| `.github/actions/collect-trends/action.yml` | **自定义 composite Action**：抓取 Product Hunt、GitHub Trending、Hacker News、Hugging Face（热门模型 / 每日论文）与 TechCrunch AI，生成每日 Markdown 日报并导出原始 JSON |
+| `.github/actions/collect-trends/action.yml` | **自定义 composite Action**：抓取 **AgentsLLM（重点关注）**、Product Hunt、GitHub Trending、Hacker News、Hugging Face（热门模型 / 每日论文）与 TechCrunch AI，生成每日 Markdown 日报并导出原始 JSON |
 | `.github/workflows/ci.yml` | push / PR 时运行校验，并把 `site-report.json` 作为 artifact 上传 |
 | `.github/workflows/link-check.yml` | 每周一 09:00（北京时间）及 `sites.js` 变更时巡检外部链接，结果写入 Step Summary |
 | `.github/workflows/daily-digest.yml` | 每天 08:00（北京时间）及采集脚本变更时生成 `digests/YYYY-MM-DD.md`，调用 Copilot 梳理后提交回仓库并触发 Pages 部署 |
@@ -67,7 +67,7 @@ python -m http.server 8000
 node scripts/check-site.mjs
 node scripts/check-links.mjs
 node scripts/collect-trends.mjs            # 生成今日日报到 digests/
-node scripts/collect-trends.mjs --date 2026-12-24 --ph-limit 10 --gh-limit 25 --gh-board-limit 15 --hn-limit 8 --hf-limit 8 --paper-limit 6 --news-limit 8
+node scripts/collect-trends.mjs --date 2026-12-24 --agentsllm-limit 12 --ph-limit 10 --gh-limit 25 --gh-board-limit 15 --hn-limit 8 --hf-limit 8 --paper-limit 6 --news-limit 8
 node scripts/collect-trends.mjs --raw-out raw.json   # 同时导出原始 JSON
 node scripts/build-trends-index.mjs --today 2026-12-23 --days 30   # 单独重建热点数据与索引（含过期清理）
 node scripts/curate-with-copilot.mjs --raw raw.json  # 本地已登录 copilot CLI 时可生成 AI 梳理
@@ -76,16 +76,17 @@ node scripts/curate-with-copilot.mjs --raw raw.json  # 本地已登录 copilot C
 ## 每日趋势日报
 
 - 索引：`digests/README.md`，每日存档：`digests/YYYY-MM-DD.md`，热点数据：`digests/trends-data.js`
-- 热点追踪页：`trends.html` 读取 `digests/trends-data.js`，为每条热点打上**分类**（产品 / 开源 / 社区 / 模型 / 论文 / 新闻）与**关键词标签**（Agent / 大模型 / 编程 / 多模态 / 安全 / 推理训练 / 融资 / 工具 / 研究），以表格紧凑展示，可按分类、标签、日期与关键词筛选，并从日期标题进入当日日报原文；日期分组可折叠，默认只展开当天（最新一天），其他日期折叠
+- 热点追踪页：`trends.html` 读取 `digests/trends-data.js`，为每条热点打上**分类**（产品 / 开源 / 社区 / 技能 / 模型 / 论文 / 新闻）与**关键词标签**（Agent / 大模型 / 编程 / 多模态 / 安全 / 推理训练 / 融资 / 工具 / 研究），以表格紧凑展示，可按分类、标签、日期与关键词筛选，并从日期标题进入当日日报原文；日期分组可折叠，默认只展开当天（最新一天），其他日期折叠；**重点关注信息源 AgentsLLM 的技能条目会高亮标示**
 - 滚动保留：默认只保留最近 30 天日报；每次采集后 `build-trends-index.mjs` 会删除超出窗口的 `digests/YYYY-MM-DD.md`，热点页也只呈现窗口内的数据。索引与热点数据由采集脚本自动重建
 - 数据源（以 AI 为主）：
+  - **AgentsLLM（重点关注）**：`https://agentsllm.dev/` 首页 Trending Skills（热门）与 New This Week（本周新）技能卡片，记录分类、Stars、安全扫描状态与作者；日报中单列「AgentsLLM · 热门 Skills（重点关注）」章节并置于今日速览之后
   - Product Hunt Atom Feed（新产品）
   - GitHub Trending（daily；采集页面候选，默认上限 25 个、全量写入热点索引；日报同时输出三个榜单，每榜默认最多 15 个、数据允许时不少于 10 个）：**新增项目**（较上一份日报首次上榜，按今日新增 Stars 排序；无历史快照时只记「首次记录」）、**增长最快**（按页面 `stars today` 今日新增 Stars 降序）、**今日最火**（按 GitHub Trending 官方排名升序）
   - Hacker News 官方 API（热门讨论）
   - Hugging Face Models API（`trendingScore` 热门模型）
   - Hugging Face Daily Papers API（每日论文与 upvotes）
   - TechCrunch AI RSS（AI 行业新闻）
-- 内容：Copilot 梳理（今日主线、精选推荐、编辑观察）、今日速览、Product Hunt 热门产品、GitHub Trending 热门仓库（全量候选表 + 新增项目 / 增长最快 / 今日最火三个榜单 + 语言分布）、Hacker News 热门讨论、Hugging Face 热门模型、Hugging Face 每日论文、TechCrunch AI 新闻
+- 内容：Copilot 梳理（今日主线、精选推荐、编辑观察）、今日速览、AgentsLLM 热门 Skills（重点关注）、Product Hunt 热门产品、GitHub Trending 热门仓库（全量候选表 + 新增项目 / 增长最快 / 今日最火三个榜单 + 语言分布）、Hacker News 热门讨论、Hugging Face 热门模型、Hugging Face 每日论文、TechCrunch AI 新闻
 - **Copilot 梳理**：workflow 安装 `@github/copilot` 并用内置 `GITHUB_TOKEN`（权限 `copilot-requests: write`）调用 Copilot CLI；模型不授予任何工具权限，只根据采集到的 JSON 生成 Markdown 章节，再插入确定性榜单之前。费用计入仓库所有者的 Copilot 席位
 - 降级策略：Copilot CLI 未授权、调用失败或输出不符合格式时，自动保留模板日报并输出 warning，不会让 workflow 失败；单个数据源失败时在日报中标记 ⚠️，全部失败才让任务失败
 - 每天生成后通过 `gh workflow run deploy-pages.yml` 触发 Pages 部署（`GITHUB_TOKEN` 推送的提交不会自动触发其他 workflow）

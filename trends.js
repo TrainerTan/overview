@@ -257,8 +257,11 @@
       );
     }).join("");
 
+    const isFocusSource = item.source === "agentsllm";
+    const sourceLabel = (item.sourceLabel || item.source || "") + (isFocusSource ? " · 重点关注" : "");
+
     return (
-      '<tr class="hotspot-row" data-category="' + escapeHtml(item.category || "") + '"' +
+      '<tr class="hotspot-row' + (isFocusSource ? " hotspot-row-focus" : "") + '" data-category="' + escapeHtml(item.category || "") + '"' +
         ' data-source="' + escapeHtml(item.source || "") + '">' +
         '<td class="col-category"><span class="cat-badge" data-cat="' + escapeHtml(category.id) + '">' +
           escapeHtml(category.label) + "</span></td>" +
@@ -270,7 +273,7 @@
           (tagsHtml ? '<div class="hotspot-tags">' + tagsHtml + "</div>" : '<span class="cell-muted">—</span>') +
         "</td>" +
         '<td class="col-source">' +
-          '<span class="source-badge">' + escapeHtml(item.sourceLabel || item.source || "") + "</span>" +
+          '<span class="source-badge">' + escapeHtml(sourceLabel) + "</span>" +
           (item.meta ? '<div class="hotspot-meta">' + escapeHtml(item.meta) + "</div>" : "") +
         "</td>" +
       "</tr>"

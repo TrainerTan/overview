@@ -65,6 +65,14 @@ window.SITE_HUB = {
       icon: "🧩"
     },
     {
+      title: "AgentsLLM",
+      url: "https://agentsllm.dev/",
+      description: "重点关注的信息源：AI Skills Marketplace，收录带安全扫描状态的开源 Agent Skills / MCP Servers，每日热门与本周新技能同步进入热点追踪。",
+      category: "tool",
+      tags: ["AI Skills", "信息源", "重点关注"],
+      icon: "🧭"
+    },
+    {
       title: "写作与笔记",
       url: "",
       description: "技术总结、读书笔记和一些没来得及分类的想法。",

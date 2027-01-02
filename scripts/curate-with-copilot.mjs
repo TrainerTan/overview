@@ -70,6 +70,17 @@ function buildPayload(raw) {
     generatedAt: raw.generatedAt,
     status: raw.status,
     githubStrategy: raw.githubStrategy || undefined,
+    agentsllm_focus: pick(data.agentsllm, (item) => ({
+      name: item.name,
+      owner: item.owner,
+      description: truncate(item.description, 140),
+      category: item.category,
+      section: item.sectionLabel || item.section,
+      stars: item.stars,
+      language: item.language,
+      security: item.security && item.security.label,
+      url: item.url
+    }), 15),
     producthunt: pick(data.ph, (item) => ({
       title: item.title,
       tagline: truncate(item.tagline, 120),
@@ -123,7 +134,7 @@ function buildPayload(raw) {
 function buildPrompt(raw) {
   const payload = buildPayload(raw);
   return [
-    `你是一名科技趋势编辑。下面是 ${raw.date} 从 Product Hunt、GitHub Trending、Hacker News、Hugging Face（热门模型与每日论文）和 TechCrunch AI 自动采集的原始数据（JSON）。`,
+    `你是一名科技趋势编辑。下面是 ${raw.date} 从 AgentsLLM（重点关注信息源）、Product Hunt、GitHub Trending、Hacker News、Hugging Face（热门模型与每日论文）和 TechCrunch AI 自动采集的原始数据（JSON）。`,
     "请基于这些数据做「梳理和整理」，只输出简体中文 Markdown 正文，不要用代码块包裹，不要写开场白或结束语。",
     "",
     "严格按以下结构输出：",
@@ -131,7 +142,7 @@ function buildPrompt(raw) {
     `${AI_HEADING}`,
     "",
     "### 今日主线",
-    "3-4 条要点：归纳当天最值得关注的主题或趋势，尽量跨数据源建立联系，并标注来源（如 Product Hunt / GitHub Trending / Hacker News / Hugging Face / TechCrunch AI）。优先关注 AI 模型、Agent、开源项目与产品发布。",
+    "3-4 条要点：归纳当天最值得关注的主题或趋势，尽量跨数据源建立联系，并标注来源（如 AgentsLLM / Product Hunt / GitHub Trending / Hacker News / Hugging Face / TechCrunch AI）。优先关注 AI 模型、Agent、开源项目与产品发布；AgentsLLM（data.agentsllm_focus）是重点关注信息源，请至少用 1 条要点或 1-2 个精选推荐覆盖其中的热门 / 本周新 Skills，并说明安全扫描状态（security）。",
     "",
     "### 精选推荐",
     "挑出 4-6 个最值得点开的具体条目，每条一行，格式：`- **名称**（来源）— 推荐理由`，名称使用 Markdown 链接指向数据中的 URL。",
@@ -142,6 +153,7 @@ function buildPrompt(raw) {
     "要求：",
     "- 只能使用给定数据，禁止编造数据中不存在的产品、仓库、数字或事实；引用数字时须与数据一致。",
     "- 如果某个来源的 status 为 false（抓取失败），请在开头明确说明该来源缺失。",
+    "- AgentsLLM 数据来自 https://agentsllm.dev/ 首页 Trending Skills 与 New This Week，字段 section 表示热门 / 本周新，security 为站点安全扫描状态（通过 / 未通过 / 审计异常 / 待扫描），引用时须与数据一致。",
     "- GitHub Trending 本次采集页面全部候选（data.gh，最多 30 个），并在日报下方拆成三个榜单：新增项目（isNew=true，较上一份日报首次上榜）、增长最快（growthRank 越小增长越快，按 starsToday 降序）、今日最火（trendingRank 越小越靠前，按官方排名）。每个榜单默认展示 15 个，数据不足时展示实际数量；status=首次记录 表示暂无历史快照，不代表新增。可在推荐理由中体现「新增」或增长表现，禁止把首次记录说成新增。",
     "- 语言简洁、有信息密度，总字数控制在 500-800 字。",
     "- 不要重复列出完整榜单表格（正文下方已有完整榜单）。",

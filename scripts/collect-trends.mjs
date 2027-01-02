@@ -1,19 +1,21 @@
 #!/usr/bin/env node
 /**
- * Collect and organize daily trending info from Product Hunt, GitHub Trending,
- * Hacker News, Hugging Face and TechCrunch AI, then write a Markdown digest,
- * the digest index and hotspot data (deleting digests outside the rolling window).
+ * Collect and organize daily trending info from AgentsLLM (focus source),
+ * Product Hunt, GitHub Trending, Hacker News, Hugging Face and TechCrunch AI,
+ * then write a Markdown digest, the digest index and hotspot data (deleting
+ * digests outside the rolling window).
  *
  * Usage:
  *   node scripts/collect-trends.mjs [--out-dir digests] [--date YYYY-MM-DD]
+ *                                   [--agentsllm-limit 12]
  *                                   [--ph-limit 10] [--gh-limit 25] [--gh-board-limit 15]
  *                                   [--hn-limit 8] [--hf-limit 8] [--paper-limit 6]
  *                                   [--news-limit 8] [--raw-out <path>]
  *
- * Sources: Product Hunt, GitHub Trending (collect up to 25 daily candidates, then
- * publish new-arrival, fastest-growing and hottest boards of up to 15 each),
- * Hacker News, Hugging Face trending models, Hugging Face daily papers and
- * TechCrunch AI news.
+ * Sources: AgentsLLM (https://agentsllm.dev/ trending + new skills, highlighted),
+ * Product Hunt, GitHub Trending (collect up to 25 daily candidates, then publish
+ * new-arrival, fastest-growing and hottest boards of up to 15 each), Hacker News,
+ * Hugging Face trending models, Hugging Face daily papers and TechCrunch AI news.
  * --raw-out writes the collected raw items as JSON, which can be passed to
  * scripts/curate-with-copilot.mjs for AI curation.
  *
@@ -44,6 +46,7 @@ const dateArg = arg("--date", "");
 const rawOut = arg("--raw-out", "");
 const today = /^\d{4}-\d{2}-\d{2}$/.test(dateArg) ? dateArg : new Date().toISOString().slice(0, 10);
 const limits = {
+  agentsllm: clampInt(arg("--agentsllm-limit", "12"), 1, 30, 12),
   ph: clampInt(arg("--ph-limit", "10"), 1, 20, 10),
   gh: clampInt(arg("--gh-limit", "25"), 1, 100, 25),
   ghBoard: clampInt(arg("--gh-board-limit", "15"), 1, 100, 15),
@@ -57,6 +60,12 @@ const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36";
 
 const SOURCES = [
+  {
+    key: "agentsllm",
+    label: "AgentsLLM",
+    url: "https://agentsllm.dev/",
+    accept: "text/html,application/xhtml+xml"
+  },
   {
     key: "ph",
     label: "Product Hunt",
@@ -164,6 +173,84 @@ function esc(value) {
 function mdLink(text, url) {
   const label = esc(text).replace(/\[/g, "\\[").replace(/\]/g, "\\]");
   return `[${label}](${url})`;
+}
+
+/* ---------- AgentsLLM (focus source) ---------- */
+
+function extractAgentsLlmCards(html, heading) {
+  const escaped = heading.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const headingMatch = new RegExp(`<h2[^>]*>\\s*${escaped}\\s*</h2>`, "i").exec(html);
+  if (!headingMatch) return [];
+  const after = html.slice(headingMatch.index + headingMatch[0].length);
+  const nextHeading = after.search(/<h2[\s>]/i);
+  const section = nextHeading >= 0 ? after.slice(0, nextHeading) : after;
+  return section.split('data-slot="card"').slice(1);
+}
+
+function parseAgentsLlmCard(card, section, sectionLabel) {
+  const slug = (card.match(/href="\/skill\/([^"]+)"/) || [])[1] || "";
+  if (!slug) return null;
+  const name = clean((card.match(/data-slot="card-title"[\s\S]*?<a[^>]*>([\s\S]*?)<\/a>/) || [])[1] || "");
+  if (!name) return null;
+  const owner = clean((card.match(/text-xs text-muted-foreground">by[\s\S]*?<a[^>]*>([\s\S]*?)<\/a>/) || [])[1] || "");
+  const description = truncate(
+    clean((card.match(/data-slot="card-description"[^>]*>([\s\S]*?)<\/div>/) || [])[1] || ""),
+    180
+  );
+  const stars = toInt(((card.match(/lucide-star[\s\S]*?<\/svg><span>([\d,]+)<\/span>/) || [])[1] || "0"));
+  const forks = toInt(((card.match(/lucide-git-fork[\s\S]*?<\/svg><span>([\d,]+)<\/span>/) || [])[1] || "0"));
+  const language = clean((card.match(/rounded-full bg-primary"><\/span><span>([^<]+)<\/span>/) || [])[1] || "");
+  const badges = [...card.matchAll(/<span data-slot="badge"[^>]*>([^<]+)<\/span>/g)].map((m) => clean(m[1]));
+  const category = badges[0] || "—";
+  const topics = badges.slice(1, 5);
+
+  const shieldIndex = card.search(/lucide-shield/);
+  const shieldIcon = (card.match(/lucide-shield(?:-check|-alert)?/) || [""])[0];
+  let security = { label: "待扫描", level: "pending" };
+  if (shieldIndex >= 0) {
+    const before = card.slice(Math.max(0, shieldIndex - 900), shieldIndex);
+    const badgeMatch = before.match(/<span data-slot="badge" class="([^"]*)"[^>]*>((?:(?!<\/span>)[\s\S])*)$/);
+    const badgeClass = badgeMatch ? badgeMatch[1] : "";
+    if (badgeClass.includes("bg-destructive")) security = { label: "未通过", level: "failed" };
+    else if (shieldIcon.includes("shield-check")) security = { label: "通过", level: "passed" };
+    else if (shieldIcon.includes("shield-alert")) security = { label: "审计异常", level: "warning" };
+  }
+
+  return {
+    slug,
+    name,
+    owner,
+    url: `https://agentsllm.dev/skill/${slug}`,
+    description,
+    stars,
+    forks,
+    language: language || "—",
+    category,
+    topics,
+    security,
+    section,
+    sectionLabel
+  };
+}
+
+function parseAgentsLlm(html) {
+  const sections = [
+    { heading: "Trending Skills", section: "trending", sectionLabel: "热门" },
+    { heading: "New This Week", section: "new", sectionLabel: "本周新" }
+  ];
+  const items = [];
+  const seen = new Set();
+  for (const entry of sections) {
+    const cards = extractAgentsLlmCards(html, entry.heading);
+    for (const card of cards) {
+      const item = parseAgentsLlmCard(card, entry.section, entry.sectionLabel);
+      if (!item || seen.has(item.slug)) continue;
+      seen.add(item.slug);
+      items.push(item);
+      if (items.length >= limits.agentsllm) return items;
+    }
+  }
+  return items;
 }
 
 /* ---------- Product Hunt ---------- */
@@ -444,6 +531,7 @@ function parseNewsRss(xml) {
 }
 
 export {
+  parseAgentsLlm,
   parseGithubTrending,
   selectGithubTrending,
   parseHuggingFaceModels,
@@ -470,30 +558,39 @@ function sourceLabel(ok) {
 }
 
 function buildDigest({ date, generatedAt, data, status, githubMeta, githubBoards }) {
-  const { ph, gh, hn, hf, papers, news } = data;
+  const { agentsllm, ph, gh, hn, hf, papers, news } = data;
   const lines = [];
 
   lines.push("---");
   lines.push(`date: ${date}`);
   lines.push(`generated_at: ${generatedAt}`);
   lines.push(
-    "sources: [producthunt, github-trending, hacker-news, huggingface-models, huggingface-papers, techcrunch-ai]"
+    "sources: [agentsllm, producthunt, github-trending, hacker-news, huggingface-models, huggingface-papers, techcrunch-ai]"
   );
   lines.push(
-    `counts: { producthunt: ${ph.length}, github_trending: ${gh.length}, hacker_news: ${hn.length}, hf_models: ${hf.length}, hf_papers: ${papers.length}, ai_news: ${news.length} }`
+    `counts: { agentsllm: ${agentsllm.length}, producthunt: ${ph.length}, github_trending: ${gh.length}, hacker_news: ${hn.length}, hf_models: ${hf.length}, hf_papers: ${papers.length}, ai_news: ${news.length} }`
   );
   lines.push("---");
   lines.push("");
   lines.push(`# 每日趋势日报 · ${date}`);
   lines.push("");
   lines.push(
-    `> 自动采集并整理自 Product Hunt、GitHub Trending、Hacker News、Hugging Face 与 TechCrunch AI · 生成时间 ${generatedAt.replace("T", " ").slice(0, 16)} UTC · [返回索引](README.md)`
+    `> 自动采集并整理自 **AgentsLLM（重点关注）**、Product Hunt、GitHub Trending、Hacker News、Hugging Face 与 TechCrunch AI · 生成时间 ${generatedAt.replace("T", " ").slice(0, 16)} UTC · [返回索引](README.md)`
   );
   lines.push("");
 
   /* 今日速览 */
   lines.push("## 今日速览");
   lines.push("");
+  if (agentsllm.length) {
+    const top = agentsllm.find((item) => item.section === "trending") || agentsllm[0];
+    const fresh = agentsllm.find((item) => item.section === "new");
+    lines.push(
+      `- **AgentsLLM（重点关注）**：${mdLink(top.name, top.url)}（${esc(top.owner)} · ${top.stars.toLocaleString("en-US")} stars · ${esc(top.language)} · ${esc(top.security.label)}）领跑热门 Skills${fresh ? `；本周新上架 ${mdLink(fresh.name, fresh.url)}（${fresh.stars.toLocaleString("en-US")} stars）` : ""}`
+    );
+  } else {
+    lines.push("- **AgentsLLM（重点关注）**：今日数据抓取失败，请稍后重试。");
+  }
   if (ph.length) {
     const top = ph[0];
     lines.push(`- **Product Hunt**：${mdLink(top.title, top.url)} 领跑今日榜单——${esc(top.tagline)}`);
@@ -546,8 +643,29 @@ function buildDigest({ date, generatedAt, data, status, githubMeta, githubBoards
     lines.push("- **TechCrunch AI**：今日数据抓取失败，请稍后重试。");
   }
   lines.push(
-    `- **数据源状态**：Product Hunt ${sourceLabel(status.ph)} · GitHub Trending ${sourceLabel(status.gh)} · Hacker News ${sourceLabel(status.hn)} · Hugging Face 模型 ${sourceLabel(status.hf)} · HF 论文 ${sourceLabel(status.papers)} · TechCrunch AI ${sourceLabel(status.news)}`
+    `- **数据源状态**：AgentsLLM ${sourceLabel(status.agentsllm)} · Product Hunt ${sourceLabel(status.ph)} · GitHub Trending ${sourceLabel(status.gh)} · Hacker News ${sourceLabel(status.hn)} · Hugging Face 模型 ${sourceLabel(status.hf)} · HF 论文 ${sourceLabel(status.papers)} · TechCrunch AI ${sourceLabel(status.news)}`
   );
+  lines.push("");
+
+  /* AgentsLLM — focus source */
+  lines.push("## AgentsLLM · 热门 Skills（重点关注）");
+  lines.push("");
+  if (agentsllm.length) {
+    lines.push(
+      "> **重点关注信息源**：[AgentsLLM](https://agentsllm.dev/) 是收录 GitHub 开源 AI Agent Skills / MCP Servers 的目录站，每条技能标注安全扫描状态。本节采集首页 **Trending Skills（热门）** 与 **New This Week（本周新）** 卡片，按站点展示顺序去重合并。"
+    );
+    lines.push("");
+    lines.push("| # | Skill | 分类 / 榜单 | 描述 | Stars | 安全 | 作者 |");
+    lines.push("| ---: | --- | --- | --- | ---: | --- | --- |");
+    agentsllm.forEach((item, index) => {
+      const category = [item.category, item.sectionLabel].filter(Boolean).join(" · ");
+      lines.push(
+        `| ${index + 1} | ${mdLink(item.name, item.url)} | ${esc(category)} | ${esc(item.description)} | ${item.stars.toLocaleString("en-US")} | ${esc(item.security.label)} | ${esc(item.owner)} |`
+      );
+    });
+  } else {
+    lines.push("_今日 AgentsLLM 数据抓取失败。_");
+  }
   lines.push("");
 
   /* Product Hunt */
@@ -715,7 +833,7 @@ function buildDigest({ date, generatedAt, data, status, githubMeta, githubBoards
   lines.push("---");
   lines.push("");
   lines.push(
-    `_本文件由 GitHub Actions 自动生成于 ${generatedAt}，数据来源：[Product Hunt](https://www.producthunt.com/)、[GitHub Trending](https://github.com/trending)、[Hacker News](https://news.ycombinator.com/)、[Hugging Face](https://huggingface.co/)、[TechCrunch AI](https://techcrunch.com/category/artificial-intelligence/)。_`
+    `_本文件由 GitHub Actions 自动生成于 ${generatedAt}，数据来源：[AgentsLLM](https://agentsllm.dev/)、[Product Hunt](https://www.producthunt.com/)、[GitHub Trending](https://github.com/trending)、[Hacker News](https://news.ycombinator.com/)、[Hugging Face](https://huggingface.co/)、[TechCrunch AI](https://techcrunch.com/category/artificial-intelligence/)。_`
   );
   lines.push("");
 
@@ -731,6 +849,7 @@ async function main() {
   const results = await Promise.allSettled(
     SOURCES.map(async (source) => {
       const raw = await fetchText(source.url, { accept: source.accept });
+      if (source.key === "agentsllm") return parseAgentsLlm(raw);
       if (source.key === "ph") return parseProductHunt(raw);
       if (source.key === "gh") return parseGithubTrending(raw);
       if (source.key === "hn") return collectHackerNews();

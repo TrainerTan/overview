@@ -1,5 +1,5 @@
 name: Collect daily trends
-description: Collect Product Hunt, GitHub Trending, Hacker News, Hugging Face and TechCrunch AI, then write a Markdown digest, index and hotspot data.
+description: Collect AgentsLLM (focus source), Product Hunt, GitHub Trending, Hacker News, Hugging Face and TechCrunch AI, then write a Markdown digest, index and hotspot data.
 
 inputs:
   out-dir:
@@ -10,6 +10,10 @@ inputs:
     description: Optional path where the collected raw items are written as JSON (for Copilot curation).
     required: false
     default: ""
+  agentsllm-limit:
+    description: Maximum number of AgentsLLM trending/new skills items (focus source).
+    required: false
+    default: "12"
   ph-limit:
     description: Maximum number of Product Hunt items.
     required: false
@@ -57,6 +61,7 @@ runs:
         node "$GITHUB_WORKSPACE/scripts/collect-trends.mjs" \
           --out-dir "${{ inputs.out-dir }}" \
           --raw-out "${{ inputs.raw-out }}" \
+          --agentsllm-limit "${{ inputs.agentsllm-limit }}" \
           --ph-limit "${{ inputs.ph-limit }}" \
           --gh-limit "${{ inputs.gh-limit }}" \
           --gh-board-limit "${{ inputs.gh-board-limit }}" \

@@ -33,11 +33,12 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Collect Product Hunt, GitHub Trending, Hacker News, Hugging Face and TechCrunch AI
+      - name: Collect AgentsLLM, Product Hunt, GitHub Trending, Hacker News, Hugging Face and TechCrunch AI
         uses: ./.github/actions/collect-trends
         with:
           out-dir: digests
           raw-out: ${{ runner.temp }}/trends-raw.json
+          agentsllm-limit: "12"
           ph-limit: "10"
           gh-limit: "25"
           gh-board-limit: "15"

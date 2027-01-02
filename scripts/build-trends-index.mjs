@@ -36,6 +36,7 @@ export const CATEGORIES = [
   { id: "product", label: "产品" },
   { id: "open-source", label: "开源" },
   { id: "community", label: "社区" },
+  { id: "skill", label: "技能" },
   { id: "model", label: "模型" },
   { id: "paper", label: "论文" },
   { id: "news", label: "新闻" }
@@ -123,6 +124,7 @@ export const KEYWORD_TAGS = [
 ];
 
 const SECTION_PARSERS = [
+  { prefix: "AgentsLLM", category: "skill", source: "agentsllm", sourceLabel: "AgentsLLM", parse: parseAgentsLlmRow },
   { prefix: "Product Hunt", category: "product", source: "producthunt", sourceLabel: "Product Hunt", parse: parseProductHuntRow },
   { prefix: "GitHub Trending", category: "open-source", source: "github", sourceLabel: "GitHub Trending", parse: parseGithubRow },
   { prefix: "Hacker News", category: "community", source: "hackernews", sourceLabel: "Hacker News", parse: parseHackerNewsRow },
@@ -132,6 +134,7 @@ const SECTION_PARSERS = [
 ];
 
 const COUNT_KEYS = [
+  ["agentsllm", "skill"],
   ["producthunt", "product"],
   ["github_trending", "open-source"],
   ["hacker_news", "community"],
@@ -186,6 +189,25 @@ function extractLink(cell) {
 }
 
 /* ---------- section row parsers ---------- */
+
+function parseAgentsLlmRow(cells) {
+  const link = extractLink(cells[1] || "");
+  const category = cleanCell(cells[2]);
+  const stars = cleanCell(cells[4]);
+  const security = cleanCell(cells[5]);
+  const owner = cleanCell(cells[6]);
+  const metaParts = [];
+  if (category) metaParts.push(category);
+  if (security) metaParts.push(`安全${security}`);
+  if (stars) metaParts.push(`${stars} stars`);
+  if (owner) metaParts.push(`by ${owner}`);
+  return {
+    title: link.text,
+    url: link.url,
+    summary: cleanCell(cells[3]),
+    meta: metaParts.join(" · ")
+  };
+}
 
 function parseProductHuntRow(cells) {
   const link = extractLink(cells[3] || "");
@@ -372,20 +394,20 @@ export function cutoffDate(today, retentionDays) {
 function renderIndexReadme(payload) {
   const rows = payload.days.map((day) => {
     const c = day.counts;
-    return `| ${day.date} | ${c.producthunt} | ${c.github_trending} | ${c.hacker_news} | ${c.hf_models} | ${c.hf_papers} | ${c.ai_news} | [查看](${day.date}.md) |`;
+    return `| ${day.date} | ${c.agentsllm ?? 0} | ${c.producthunt ?? 0} | ${c.github_trending ?? 0} | ${c.hacker_news ?? 0} | ${c.hf_models ?? 0} | ${c.hf_papers ?? 0} | ${c.ai_news ?? 0} | [查看](${day.date}.md) |`;
   });
 
   return [
     "# 每日趋势日报索引",
     "",
-    `> 每天 08:00（北京时间）自动采集 Product Hunt、GitHub Trending、Hacker News、Hugging Face 与 TechCrunch AI，并整理成 Markdown 存档。仅保留最近 ${payload.retentionDays} 天（${payload.window.start} 至 ${payload.window.end}），更早的日报自动清理。`,
+    `> 每天 08:00（北京时间）自动采集 **AgentsLLM（重点关注）**、Product Hunt、GitHub Trending、Hacker News、Hugging Face 与 TechCrunch AI，并整理成 Markdown 存档。仅保留最近 ${payload.retentionDays} 天（${payload.window.start} 至 ${payload.window.end}），更早的日报自动清理。`,
     "",
     "> 交互式浏览：[热点追踪页](../trends.html)；原始数据：[trends-data.js](trends-data.js)",
     "",
     rows.length
       ? [
-          "| 日期 | Product Hunt | GitHub Trending | Hacker News | HF 模型 | HF 论文 | AI 新闻 | 文件 |",
-          "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+          "| 日期 | AgentsLLM | Product Hunt | GitHub Trending | Hacker News | HF 模型 | HF 论文 | AI 新闻 | 文件 |",
+          "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
           ...rows
         ].join("\n")
       : "_暂无日报，首次运行 workflow 后自动生成。_",
